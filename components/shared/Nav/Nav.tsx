@@ -1,21 +1,18 @@
 import { useState, useEffect } from "react";
 import styles from "./Nav.module.scss";
 
-const Nav = () => {
+const Nav = ({ scrolled }: { scrolled: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   // lock scroll when menu is open
   useEffect(() => {
     if (isOpen) {
-      document.body.style.position = "fixed";
-      document.body.style.width = "100%";
+      document.documentElement.style.overflow = "hidden";
     } else {
-      document.body.style.position = "";
-      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
     }
     return () => {
-      document.body.style.position = "";
-      document.body.style.width = "";
+      document.documentElement.style.overflow = "";
     };
   }, [isOpen]);
 
@@ -23,7 +20,7 @@ const Nav = () => {
     <nav className={styles.nav}>
       {/* burger icon — mobile only */}
       <button
-        className={styles.burger}
+        className={`${styles.burger} ${scrolled ? styles.burgerWhite : ""}`}
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Toggle menu"
       >

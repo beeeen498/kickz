@@ -89,6 +89,13 @@
       display: flex;
     }
 
+    // white burger lines when header is scrolled
+    .burgerWhite {
+      .burgerLine {
+        background-color: white;
+      }
+    }
+
     // dark overlay behind the panel
     .overlay {
       display: block;

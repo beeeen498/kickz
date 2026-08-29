@@ -37,6 +37,9 @@ const useHeroAnimation = (
         opacity: 0,
         duration: 1.5,
         ease: "power3.out",
+        onComplete: () => {
+          gsap.set(headerRef.current, { clearProps: "all" });
+        },
       });
 
       // shoe images fly in from opposite sides

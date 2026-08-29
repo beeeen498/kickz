@@ -72,6 +72,30 @@
       }
     }
   }
+
+  // ─── Sticky header on scroll ────────────────────────────
+  &.scrolled {
+    position: fixed;
+    top: 0;
+    transform: none !important;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    transition: background 0.3s ease;
+
+    .headerDiv {
+      .logo {
+        .logoText {
+          color: white;
+        }
+      }
+
+      .icons {
+        .icon {
+          color: white;
+        }
+      }
+    }
+  }
 }
 
 // ——— mobile ———
@@ -97,6 +121,10 @@
         flex: none;
         margin-left: auto;
       }
+    }
+
+    &.scrolled {
+      padding: 10px 0;
     }
   }
 }

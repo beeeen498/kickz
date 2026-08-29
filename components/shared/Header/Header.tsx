@@ -1,11 +1,26 @@
-import { forwardRef } from "react";
+import { forwardRef, useState, useEffect } from "react";
 import styles from "./Header.module.scss";
 import Nav from "../Nav/Nav";
 import CartIcon from "./CartIcon";
 
 const Header = forwardRef<HTMLElement>((_, ref) => {
+  const [scrolled, setScrolled] = useState(false);
+
+  // ─── Toggle sticky header on scroll ─────────────────
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <header className={styles.headerContainer} ref={ref}>
+    <header
+      className={`${styles.headerContainer} ${scrolled ? styles.scrolled : ""}`}
+      ref={ref}
+    >
       <div className={styles.headerDiv}>
         {/* logo */}
         <div className={styles.logo}>
@@ -14,7 +29,7 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
 
         {/* navigation */}
         <div className={styles.nav}>
-          <Nav />
+          <Nav scrolled={scrolled}/>
         </div>
 
         {/* icons */}
