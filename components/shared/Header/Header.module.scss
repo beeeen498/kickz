@@ -73,3 +73,30 @@
     }
   }
 }
+
+// ——— mobile ———
+@media screen and (max-width: 600px) {
+  .headerContainer {
+    .headerDiv {
+      gap: 10px;
+      width: 94%;
+
+      .logo {
+        flex: none;
+      }
+
+      // nav (burger) sits after cart icon
+      .nav {
+        flex: none;
+        margin: 0;
+        order: 3;
+      }
+
+      // cart icon pushes to the right
+      .icons {
+        flex: none;
+        margin-left: auto;
+      }
+    }
+  }
+}

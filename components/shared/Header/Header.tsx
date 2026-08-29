@@ -1,5 +1,4 @@
 import { forwardRef } from "react";
-import { LuUser } from "react-icons/lu";
 import styles from "./Header.module.scss";
 import Nav from "../Nav/Nav";
 import CartIcon from "./CartIcon";
@@ -20,7 +19,6 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
 
         {/* icons */}
         <div className={styles.icons}>
-          <LuUser size={20} className={styles.icon} />
           <CartIcon />
         </div>
       </div>
