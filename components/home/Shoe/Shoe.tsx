@@ -1,0 +1,106 @@
+"use client";
+
+import { useEffect, useRef, useState, Suspense } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useGLTF, OrbitControls, Bounds, Html } from "@react-three/drei";
+import * as THREE from "three";
+import { ShoeType } from "@/types/index";
+import styles from "./Shoe.module.scss";
+
+interface ShoeModelProps {
+  modelPath: string;
+}
+
+const CameraLight = () => {
+  const { camera } = useThree();
+  return (
+    <directionalLight target={camera} position={[0, 0, 0]} intensity={2} />
+  );
+};
+
+const ShoeModel = ({ modelPath }: ShoeModelProps) => {
+  const { scene } = useGLTF(modelPath);
+
+  // center the model
+  useEffect(() => {
+    const box = new THREE.Box3().setFromObject(scene);
+    const center = box.getCenter(new THREE.Vector3());
+    scene.position.sub(center);
+
+    // fix flipped normals from negative scale
+    scene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.material.side = THREE.DoubleSide;
+      }
+    });
+  }, [scene]);
+
+  return (
+    <Bounds fit clip observe maxDuration={0}>
+      <primitive
+        rotation={[0, -Math.PI / -1, -0.45]}
+        scale={[-1, 1, 1]}
+        object={scene}
+      />
+    </Bounds>
+  );
+};
+
+const DragHint = ({ visible }: { visible: boolean }) => {
+  return (
+    <Html center style={{ pointerEvents: "none" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "12px",
+          color: "white",
+          fontSize: "16px",
+          fontWeight: 500,
+          opacity: visible ? 1 : 0,
+          transition: "opacity 0.5s ease",
+          whiteSpace: "nowrap",
+          backgroundColor: "rgba(0, 0, 0, 0.7)",
+          padding: "12px 24px",
+          borderRadius: "50px",
+        }}
+      >
+        <span style={{ fontSize: "24px" }}>←</span>
+        <span>Drag to rotate</span>
+        <span style={{ fontSize: "24px" }}>→</span>
+      </div>
+    </Html>
+  );
+};
+
+const Shoe = ({ shoe }: { shoe: ShoeType }) => {
+  const [showHint, setShowHint] = useState(true);
+
+  return (
+    <div className={styles.shoeCanvas} style={{ backgroundColor: shoe.color }}>
+      <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
+        <Suspense fallback={null}>
+          <ShoeModel modelPath={shoe.model} />
+
+          {/* drag hint — fades out when user starts rotating */}
+          <DragHint visible={showHint} />
+
+          {/* lighting */}
+          <ambientLight intensity={2} />
+          <directionalLight position={[0, 0, 5]} intensity={2} />
+          <directionalLight position={[5, 5, 5]} intensity={2} />
+          <directionalLight position={[-5, 3, -5]} intensity={1.2} />
+
+          {/* user controls — rotate only */}
+          <OrbitControls
+            enablePan={false}
+            enableZoom={false}
+            onStart={() => setShowHint(false)}
+          />
+        </Suspense>
+      </Canvas>
+    </div>
+  );
+};
+
+export default Shoe;

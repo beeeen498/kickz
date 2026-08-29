@@ -1,0 +1,139 @@
+.nav {
+  display: flex;
+  justify-content: center;
+
+  // burger icon — hidden on desktop
+  .burger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    z-index: 11;
+
+    .burgerLine {
+      display: block;
+      width: 25px;
+      height: 2px;
+      background-color: black;
+      transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
+
+      // X animation when open
+      &.open {
+        &:nth-child(1) {
+          transform: translateY(7px) rotate(45deg);
+        }
+
+        &:nth-child(2) {
+          opacity: 0;
+        }
+
+        &:nth-child(3) {
+          transform: translateY(-7px) rotate(-45deg);
+        }
+      }
+    }
+  }
+
+  // overlay — hidden on desktop
+  .overlay {
+    display: none;
+  }
+
+  // desktop nav list
+  .navList {
+    display: flex;
+    gap: 60px;
+    padding: 0;
+
+    .navListItem {
+      position: relative;
+      list-style: none;
+
+      &:hover {
+        cursor: pointer;
+      }
+
+      // underline effect
+      &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -5px;
+        transform: translateX(-50%) scaleX(0);
+        transform-origin: center;
+        width: 100%;
+        height: 2px;
+        background-color: black;
+        transition: transform 0.3s ease;
+      }
+
+      &:hover::after {
+        transform: translateX(-50%) scaleX(1);
+      }
+    }
+  }
+}
+
+// ——— mobile ———
+@media screen and (max-width: 600px) {
+  .nav {
+    position: absolute;
+    top: 0;
+    right: 5%;
+
+    .burger {
+      display: flex;
+    }
+
+    // dark overlay behind the panel
+    .overlay {
+      display: block;
+      position: fixed;
+      top: -31px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      inset: 0;
+      z-index: 9;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+
+      &.visible {
+        opacity: 1;
+        pointer-events: all;
+      }
+    }
+
+    // side panel
+    .navList {
+      position: fixed;
+      top: -31px;
+      right: 0;
+      width: 70%;
+      height: 100dvh;
+      background-color: white;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      padding: 0;
+      margin: 0;
+      z-index: 10;
+      transform: translateX(100%);
+      transition: none; // no transition by default — prevents slide-in on resize
+      overflow: hidden;
+
+      &.navListOpen {
+        transform: translateX(0);
+        font-size: 20px;
+        transition: transform 0.3s ease; // only animate when opening
+      }
+    }
+  }
+}

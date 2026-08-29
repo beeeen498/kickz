@@ -1,0 +1,168 @@
+.heroContainer {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+
+  // top half — shoe panels
+  .panelsWrapper {
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+
+    // arrow icon
+    .arrowIcon {
+      position: absolute;
+      z-index: 2;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      transition: 0.5s;
+      opacity: 0;
+      will-change: opacity;
+    }
+
+    // shoes
+    .shoeItem {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      will-change: transform;
+
+      .shoeImage {
+        height: 400px;
+        position: absolute;
+        z-index: 2;
+        cursor: pointer;
+        filter: drop-shadow(30px 30px 20px rgba(0, 0, 0, 0.4));
+      }
+
+      .shoeTitle {
+        font-size: 221px;
+        color: white;
+        white-space: nowrap;
+        position: relative;
+        z-index: 1;
+      }
+    }
+  }
+
+  // bottom half — 3d shoe viewer + product info
+  .shoeViewer {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+
+    // product info (right side)
+    .productInfo {
+      flex: 1;
+      padding: 40px;
+      color: white;
+
+      .productName {
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+
+      .productPrice {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+
+      .productDescription {
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+        max-width: 400px;
+      }
+
+      // size selection
+      .sizeSection {
+        margin-bottom: 32px;
+
+        .sizeLabel {
+          font-size: 14px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 1px;
+          margin-bottom: 12px;
+        }
+
+        .sizeGrid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 8px;
+          max-width: 280px;
+
+          .sizeBtn {
+            padding: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            background: transparent;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+
+            &:hover {
+              background: rgba(255, 255, 255, 0.2);
+              border-color: white;
+            }
+
+            &Active {
+              background: white;
+              color: black;
+              border-color: white;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// tablet — shoe viewer stacks vertically
+@media screen and (max-width: 800px) {
+  .heroContainer {
+    .shoeViewer {
+      flex-direction: column;
+      height: auto;
+      min-height: 100vh;
+      text-align: center;
+
+      .productInfo {
+        padding: 20px;
+
+        .productDescription {
+          font-size: 14px;
+        }
+
+        .sizeSection {
+          .sizeGrid {
+            max-width: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// mobile — hero panels stack vertically
+@media screen and (max-width: 600px) {
+  .heroContainer {
+    .panelsWrapper {
+      flex-direction: column;
+
+      .shoeItem {
+        width: 100% !important;
+        height: 100%;
+        flex: 1;
+      }
+    }
+  }
+}

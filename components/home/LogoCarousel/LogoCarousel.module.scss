@@ -1,0 +1,35 @@
+.carouselContainer {
+  width: 100%;
+  overflow: hidden;
+  background-color: white;
+
+  .carouselTrack {
+    display: flex;
+    width: max-content;
+    animation: marquee 25s linear infinite;
+
+    .logo {
+      flex-shrink: 0;
+      padding: 10px 6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logoImg {
+      height: 70px;
+      // width: auto;
+      object-fit: contain;
+      filter: brightness(0);
+    }
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
