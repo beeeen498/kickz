@@ -6,14 +6,15 @@ import CustomizableShoe from "@/components/create/CustomizableShoe/CustomizableS
 import ColorPanel from "@/components/create/ColorPanel/ColorPanel";
 import styles from "./ShoeCustomizer.module.scss";
 
-// ─── LocalStorage key ────────────────────────────────────
-const STORAGE_KEY = "kickz-custom-shoe";
+// ─── LocalStorage keys ───────────────────────────────────
+const PARTS_KEY = "kickz-custom-shoe";
+const NAME_KEY = "kickz-custom-shoe-name";
 
 // ─── Load saved design or use defaults ───────────────────
 const loadSavedParts = (): MeshPart[] => {
   if (typeof window === "undefined") return getDefaultParts();
 
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = localStorage.getItem(PARTS_KEY);
   if (!saved) return getDefaultParts();
 
   try {
@@ -23,23 +24,36 @@ const loadSavedParts = (): MeshPart[] => {
   }
 };
 
+const loadSavedName = (): string => {
+  if (typeof window === "undefined") return "";
+  return localStorage.getItem(NAME_KEY) || "";
+};
+
 const ShoeCustomizer = () => {
   const [meshParts, setMeshParts] = useState<MeshPart[]>(getDefaultParts);
   const [selectedPart, setSelectedPart] = useState<string | null>(null);
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
+  const [shoeName, setShoeName] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   // ─── Load saved design on mount ────────────────────────
   useEffect(() => {
     setMeshParts(loadSavedParts());
+    setShoeName(loadSavedName());
     setLoaded(true);
   }, []);
 
-  // ─── Save to localStorage on every color change ───────
+  // ─── Save parts to localStorage ────────────────────────
   useEffect(() => {
     if (!loaded) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(meshParts));
+    localStorage.setItem(PARTS_KEY, JSON.stringify(meshParts));
   }, [meshParts, loaded]);
+
+  // ─── Save name to localStorage ─────────────────────────
+  useEffect(() => {
+    if (!loaded) return;
+    localStorage.setItem(NAME_KEY, shoeName);
+  }, [shoeName, loaded]);
 
   // ─── Select a part (from panel only) ───────────────────
   const handleSelectPart = useCallback((meshName: string) => {
@@ -53,17 +67,21 @@ const ShoeCustomizer = () => {
   // ─── Change a part's color ─────────────────────────────
   const handleColorChange = useCallback((meshName: string, color: string) => {
     setMeshParts((prev) =>
-      prev.map((part) => (part.name === meshName ? { ...part, color } : part)),
+      prev.map((part) =>
+        part.name === meshName ? { ...part, color } : part
+      )
     );
     setHighlightedPart(null);
   }, []);
 
-  // ─── Reset all parts to default grey ───────────────────
+  // ─── Reset everything ─────────────────────────────────
   const handleReset = useCallback(() => {
     setMeshParts(getDefaultParts());
     setSelectedPart(null);
     setHighlightedPart(null);
-    localStorage.removeItem(STORAGE_KEY);
+    setShoeName("");
+    localStorage.removeItem(PARTS_KEY);
+    localStorage.removeItem(NAME_KEY);
   }, []);
 
   return (
@@ -85,6 +103,8 @@ const ShoeCustomizer = () => {
           onSelectPart={handleSelectPart}
           onColorChange={handleColorChange}
           onReset={handleReset}
+          shoeName={shoeName}
+          onNameChange={setShoeName}
         />
       </div>
     </div>

@@ -39,6 +39,37 @@
     }
   }
 
+  // ─── Name input ──────────────────────────────────────
+  .nameSection {
+    padding: 16px 24px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+
+    .nameInput {
+      width: 90%;
+      padding: 12px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s ease;
+
+      &:focus {
+        border-color: black;
+      }
+
+      &::placeholder {
+        color: #aaa;
+        text-transform: none;
+        font-weight: 400;
+      }
+    }
+  }
+
   // ─── Scrollable parts list ───────────────────────────
   .partsList {
     flex: 1;
@@ -153,6 +184,5 @@
         }
       }
     }
-    
   }
 }

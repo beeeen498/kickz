@@ -6,18 +6,6 @@ import { ShoeType } from "@/types";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ColorPanel.module.scss";
 
-// ─── Custom shoe data for the cart ───────────────────────
-const customShoe: ShoeType = {
-  id: "custom-shoe",
-  name: "CUSTOM SHOE",
-  img: "/assets/images/shoes/custom-shoe.png",
-  color: "#808080",
-  model: "",
-  description: "Your one-of-a-kind custom design.",
-  sizes: [38, 39, 40, 41, 42, 43, 44, 45],
-  price: 250,
-};
-
 // ─── Props ───────────────────────────────────────────────
 interface ColorPanelProps {
   meshParts: MeshPart[];
@@ -25,6 +13,8 @@ interface ColorPanelProps {
   onSelectPart: (meshName: string) => void;
   onColorChange: (meshName: string, color: string) => void;
   onReset: () => void;
+  shoeName: string;
+  onNameChange: (name: string) => void;
 }
 
 const ColorPanel = ({
@@ -33,8 +23,22 @@ const ColorPanel = ({
   onSelectPart,
   onColorChange,
   onReset,
+  shoeName,
+  onNameChange,
 }: ColorPanelProps) => {
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+
+  // ─── Build shoe object for cart ────────────────────────
+  const customShoe: ShoeType = {
+    id: "custom-shoe",
+    name: shoeName || "CUSTOM SHOE",
+    img: "/assets/images/shoes/custom-shoe.png",
+    color: "#808080",
+    model: "",
+    description: "Your one-of-a-kind custom design.",
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    price: 250,
+  };
 
   const toggleSize = (size: number) => {
     setSelectedSizes((prev) =>
@@ -50,6 +54,18 @@ const ColorPanel = ({
         <button className={styles.resetBtn} onClick={onReset}>
           Reset
         </button>
+      </div>
+
+      {/* ─── Name input ──────────────────────────────── */}
+      <div className={styles.nameSection}>
+        <input
+          type="text"
+          className={styles.nameInput}
+          placeholder="Name your shoe..."
+          value={shoeName}
+          onChange={(e) => onNameChange(e.target.value)}
+          maxLength={30}
+        />
       </div>
 
       {/* ─── Parts list ──────────────────────────────── */}
@@ -85,7 +101,6 @@ const ColorPanel = ({
 
       {/* ─── Footer — size selection + add to cart ──── */}
       <div className={styles.footer}>
-        {/* price */}
         <p className={styles.price}>${customShoe.price}</p>
 
         {/* size selection */}
