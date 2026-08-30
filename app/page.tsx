@@ -3,11 +3,12 @@
 import { useRef, useState, useLayoutEffect, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ShoeType } from "@/types/index";
 
 import Header from "@/components/shared/Header/Header";
 import Hero from "@/components/home/Hero/Hero";
 import LogoCarousel from "@/components/home/LogoCarousel/LogoCarousel";
-import { ShoeType } from "@/types/index";
+import FeaturedItems from "@/components/home/FeaturedItems/FeaturedItems";
 import useHeroAnimation from "@/hooks/useHeroAnimation";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -102,6 +103,9 @@ const Page = () => {
 
       {/* logo carousel */}
       <LogoCarousel />
+
+      {/* featured items grid */}
+      <FeaturedItems />
     </div>
   );
 };
