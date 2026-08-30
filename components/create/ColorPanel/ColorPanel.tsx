@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { MeshPart } from "@/data/meshParts";
+import { MeshPart, presets } from "@/data/meshParts";
 import { ShoeType } from "@/types";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ColorPanel.module.scss";
@@ -13,6 +13,8 @@ interface ColorPanelProps {
   onSelectPart: (meshName: string) => void;
   onColorChange: (meshName: string, color: string) => void;
   onReset: () => void;
+  onApplyPreset: (name: string, colors: Record<string, string>) => void;
+  activePreset: string | null;
   shoeName: string;
   onNameChange: (name: string) => void;
 }
@@ -23,12 +25,13 @@ const ColorPanel = ({
   onSelectPart,
   onColorChange,
   onReset,
+  onApplyPreset,
+  activePreset,
   shoeName,
   onNameChange,
 }: ColorPanelProps) => {
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
 
-  // ─── Build shoe object for cart ────────────────────────
   const customShoe: ShoeType = {
     id: "custom-shoe",
     name: shoeName || "CUSTOM SHOE",
@@ -68,6 +71,31 @@ const ColorPanel = ({
         />
       </div>
 
+      {/* ─── Presets ─────────────────────────────────── */}
+      <div className={styles.presets}>
+        {presets.map((preset) => (
+          <button
+            key={preset.name}
+            className={`${styles.presetBtn} ${activePreset === preset.name ? styles.presetBtnActive : ""}`}
+            onClick={() => onApplyPreset(preset.name, preset.colors)}
+          >
+            {/* mini color preview */}
+            <div className={styles.presetSwatches}>
+              {Object.values(preset.colors)
+                .slice(0, 4)
+                .map((color, i) => (
+                  <span
+                    key={i}
+                    className={styles.presetDot}
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+            </div>
+            <span className={styles.presetName}>{preset.name}</span>
+          </button>
+        ))}
+      </div>
+
       {/* ─── Parts list ──────────────────────────────── */}
       <div className={styles.partsList}>
         {meshParts.map((part) => (
@@ -76,16 +104,11 @@ const ColorPanel = ({
             className={`${styles.partItem} ${selectedPart === part.name ? styles.partItemActive : ""}`}
             onClick={() => onSelectPart(part.name)}
           >
-            {/* color swatch */}
             <div
               className={styles.swatch}
               style={{ backgroundColor: part.color }}
             />
-
-            {/* part label */}
             <span className={styles.partLabel}>{part.label}</span>
-
-            {/* color picker — only visible when selected */}
             {selectedPart === part.name && (
               <input
                 type="color"
@@ -102,8 +125,6 @@ const ColorPanel = ({
       {/* ─── Footer — size selection + add to cart ──── */}
       <div className={styles.footer}>
         <p className={styles.price}>${customShoe.price}</p>
-
-        {/* size selection */}
         <div className={styles.sizeSection}>
           <p className={styles.sizeLabel}>Select Size</p>
           <div className={styles.sizeGrid}>
@@ -118,8 +139,6 @@ const ColorPanel = ({
             ))}
           </div>
         </div>
-
-        {/* add to cart */}
         <AddToCartBtn shoe={customShoe} selectedSizes={selectedSizes} />
       </div>
     </div>

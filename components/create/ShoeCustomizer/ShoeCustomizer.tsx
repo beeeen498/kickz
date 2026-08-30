@@ -35,6 +35,7 @@ const ShoeCustomizer = () => {
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
   const [shoeName, setShoeName] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
 
   // ─── Load saved design on mount ────────────────────────
   useEffect(() => {
@@ -67,18 +68,34 @@ const ShoeCustomizer = () => {
   // ─── Change a part's color ─────────────────────────────
   const handleColorChange = useCallback((meshName: string, color: string) => {
     setMeshParts((prev) =>
-      prev.map((part) =>
-        part.name === meshName ? { ...part, color } : part
-      )
+      prev.map((part) => (part.name === meshName ? { ...part, color } : part)),
     );
     setHighlightedPart(null);
+    setActivePreset(null);
   }, []);
+
+  // ─── Apply a preset theme ─────────────────────────────
+  const handleApplyPreset = useCallback(
+    (name: string, colors: Record<string, string>) => {
+      setMeshParts((prev) =>
+        prev.map((part) => ({
+          ...part,
+          color: colors[part.name] || part.color,
+        })),
+      );
+      setSelectedPart(null);
+      setHighlightedPart(null);
+      setActivePreset(name);
+    },
+    [],
+  );
 
   // ─── Reset everything ─────────────────────────────────
   const handleReset = useCallback(() => {
     setMeshParts(getDefaultParts());
     setSelectedPart(null);
     setHighlightedPart(null);
+    setActivePreset(null);
     setShoeName("");
     localStorage.removeItem(PARTS_KEY);
     localStorage.removeItem(NAME_KEY);
@@ -103,6 +120,8 @@ const ShoeCustomizer = () => {
           onSelectPart={handleSelectPart}
           onColorChange={handleColorChange}
           onReset={handleReset}
+          onApplyPreset={handleApplyPreset}
+          activePreset={activePreset}
           shoeName={shoeName}
           onNameChange={setShoeName}
         />
