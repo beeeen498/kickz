@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import styles from "./Nav.module.scss";
 
 const Nav = ({ scrolled }: { scrolled: boolean }) => {
@@ -38,13 +39,13 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
       {/* nav links */}
       <ul className={`${styles.navList} ${isOpen ? styles.navListOpen : ""}`}>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
-          men
+          <Link href="/store">Shop</Link>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
-          women
+          <a href="#featured">New Drops</a>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
-          kids
+          <Link href="/create">Create</Link>
         </li>
       </ul>
     </nav>

@@ -45,7 +45,7 @@ const FeaturedItems = () => {
   }, []);
 
   return (
-    <section className={styles.featuredSection} ref={sectionRef}>
+    <section className={styles.featuredSection} ref={sectionRef} id="featured">
       {/* ─── Section header ──────────────────────────── */}
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>New Drops</h2>

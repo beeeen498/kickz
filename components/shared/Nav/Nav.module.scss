@@ -2,6 +2,11 @@
   display: flex;
   justify-content: center;
 
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+
   // burger icon — hidden on desktop
   .burger {
     display: none;

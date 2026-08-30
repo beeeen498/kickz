@@ -1,0 +1,36 @@
+// ─── Shoe customizer layout ──────────────────────────────
+.customizer {
+  display: flex;
+  height: 100vh;
+
+  // ─── 3D canvas — left side ───────────────────────────
+  .canvasWrapper {
+    flex: 1;
+    background: #e8e8e8;
+  }
+
+  // ─── Color panel — right side ────────────────────────
+  .panelWrapper {
+    width: 380px;
+    border-left: 1px solid #ddd;
+  }
+}
+
+// ─── Tablet & mobile — stack vertically ────────────────
+@media screen and (max-width: 800px) {
+  .customizer {
+    flex-direction: column;
+
+    .canvasWrapper {
+      height: 50vh;
+      flex: none;
+    }
+
+    .panelWrapper {
+      width: 100%;
+      flex: 1;
+      border-left: none;
+      border-top: 1px solid #ddd;
+    }
+  }
+}
