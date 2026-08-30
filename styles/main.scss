@@ -75,11 +75,9 @@
   --turquoise: #3ab0c2ff;
   --green: #c1fc3f;
   --beige: #dfd3b6;
-}
 
-html,
-body {
-  overscroll-behavior: none;
+  /* layout */
+  --header-height: 53.5px;
 }
 
 html {

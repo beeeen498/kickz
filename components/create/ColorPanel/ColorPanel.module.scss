@@ -101,4 +101,58 @@
       }
     }
   }
+
+  // ─── Footer — size + add to cart ─────────────────────
+  .footer {
+    padding: 20px 24px;
+    border-top: 1px solid #eee;
+    text-align: center;
+
+    .price {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 0 0 16px;
+    }
+
+    // ─── Size selection ────────────────────────────────
+    .sizeSection {
+      margin-bottom: 20px;
+
+      .sizeLabel {
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 10px;
+      }
+
+      .sizeGrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+
+        .sizeBtn {
+          padding: 8px;
+          border: 2px solid #ddd;
+          border-radius: 8px;
+          background: transparent;
+          font-size: 13px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:hover {
+            border-color: black;
+          }
+
+          &Active {
+            background: black;
+            color: white;
+            border-color: black;
+          }
+        }
+      }
+    }
+    
+  }
 }

@@ -1,7 +1,22 @@
 "use client";
 
+import { useState } from "react";
 import { MeshPart } from "@/data/meshParts";
+import { ShoeType } from "@/types";
+import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ColorPanel.module.scss";
+
+// ─── Custom shoe data for the cart ───────────────────────
+const customShoe: ShoeType = {
+  id: "custom-shoe",
+  name: "CUSTOM SHOE",
+  img: "/assets/images/shoes/custom-shoe.png",
+  color: "#808080",
+  model: "",
+  description: "Your one-of-a-kind custom design.",
+  sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+  price: 250,
+};
 
 // ─── Props ───────────────────────────────────────────────
 interface ColorPanelProps {
@@ -19,6 +34,14 @@ const ColorPanel = ({
   onColorChange,
   onReset,
 }: ColorPanelProps) => {
+  const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+
+  const toggleSize = (size: number) => {
+    setSelectedSizes((prev) =>
+      prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size],
+    );
+  };
+
   return (
     <div className={styles.panel}>
       {/* ─── Header ──────────────────────────────────── */}
@@ -58,6 +81,31 @@ const ColorPanel = ({
             )}
           </div>
         ))}
+      </div>
+
+      {/* ─── Footer — size selection + add to cart ──── */}
+      <div className={styles.footer}>
+        {/* price */}
+        <p className={styles.price}>${customShoe.price}</p>
+
+        {/* size selection */}
+        <div className={styles.sizeSection}>
+          <p className={styles.sizeLabel}>Select Size</p>
+          <div className={styles.sizeGrid}>
+            {customShoe.sizes.map((size) => (
+              <button
+                key={size}
+                className={`${styles.sizeBtn} ${selectedSizes.includes(size) ? styles.sizeBtnActive : ""}`}
+                onClick={() => toggleSize(size)}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* add to cart */}
+        <AddToCartBtn shoe={customShoe} selectedSizes={selectedSizes} />
       </div>
     </div>
   );
