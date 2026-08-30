@@ -47,8 +47,24 @@
     display: flex;
     flex-direction: column;
     position: relative;
-    border: 1px solid #b5b5b5;
+    border: 1px solid #6e6e6e;
     transition: box-shadow 0.3s ease;
+
+    // ─── Dark overlay on hover ─────────────────────────
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0);
+      transition: background 0.3s ease;
+      z-index: 1;
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    &:hover::before {
+      background: rgba(0, 0, 0, 0.08);
+    }
 
     &:hover {
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
@@ -120,6 +136,35 @@
 
       &:hover {
         background: #333;
+      }
+    }
+  }
+
+  // ─── View All button ───────────────────────────────
+  .viewAllWrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+
+    .viewAllBtn {
+      padding: 16px 48px;
+      background: black;
+      color: white;
+      border: 2px solid black;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+
+      &:hover {
+        background: white;
+        color: black;
+        border: 2px solid black;
+        transform: scale(1.05);
       }
     }
   }
