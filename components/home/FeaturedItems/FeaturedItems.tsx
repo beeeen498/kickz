@@ -4,6 +4,7 @@ import { useRef, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { shoes } from "@/data/shoes";
+import ShoeCard from "@/components/shared/ShoeCard/ShoeCard";
 import styles from "./FeaturedItems.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,8 +15,8 @@ const FeaturedItems = () => {
   useLayoutEffect(() => {
     if (!sectionRef.current) return;
 
-    const cards = sectionRef.current.querySelectorAll(`.${styles.card}`);
-
+    const cards = sectionRef.current.querySelectorAll("[data-shoe-card]");
+    
     const ctx = gsap.context(() => {
       cards.forEach((card, i) => {
         gsap.fromTo(
@@ -61,36 +62,16 @@ const FeaturedItems = () => {
 
       {/* ─── Bento grid ──────────────────────────────── */}
       <div className={styles.grid}>
-        {featuredShoes.map((shoe) => {
-          return (
-            <div
-              key={shoe.id}
-              className={`
-                ${styles.card}
-                ${shoe.featuredSize === "tall" ? styles.cardTall : ""}
-                ${shoe.featuredSize === "wide" ? styles.cardWide : ""}
-              `}
-            >
-              {/* ─── Image ─────────────────────────── */}
-              <div className={styles.cardImageWrapper}>
-                <img
-                  src={shoe.img}
-                  alt={shoe.name}
-                  className={styles.cardImage}
-                />
-              </div>
-
-              {/* ─── Name & price ──────────────────── */}
-              <div className={styles.cardInfo}>
-                <span className={styles.cardName}>{shoe.name}</span>
-                <span className={styles.cardPrice}>${shoe.price}</span>
-              </div>
-
-              {/* ─── View Details button ───────────── */}
-              <button className={styles.viewBtn}>View Details</button>
-            </div>
-          );
-        })}
+        {featuredShoes.map((shoe) => (
+          <ShoeCard
+            key={shoe.id}
+            shoe={shoe}
+            className={`
+              ${shoe.featuredSize === "tall" ? styles.cardTall : ""}
+              ${shoe.featuredSize === "wide" ? styles.cardWide : ""}
+            `}
+          />
+        ))}
       </div>
 
       {/* ─── View All button ───────────────────────────── */}

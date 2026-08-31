@@ -1,0 +1,103 @@
+// ─── Shoe card ───────────────────────────────────────────
+.card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid #6e6e6e;
+  transition: box-shadow 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+
+  // ─── Dark overlay on hover ─────────────────────────
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.3s ease;
+    z-index: 1;
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  &:hover {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  }
+
+  // ─── Image container ───────────────────────────────
+  .cardImageWrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+
+    .cardImage {
+      width: 70%;
+      height: 70%;
+      object-fit: contain;
+      transition: transform 0.4s ease;
+    }
+  }
+
+  // ─── Zoom on hover ─────────────────────────────────
+  &:hover .cardImage {
+    transform: scale(1.1);
+  }
+
+  // ─── Card info (bottom) ────────────────────────────
+  .cardInfo {
+    position: absolute;
+    left: 0;
+    right: 0;
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .cardName {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .cardPrice {
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  // ─── View Details button ───────────────────────────
+  .viewBtn {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    background: black;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #333;
+    }
+  }
+}
