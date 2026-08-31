@@ -19,6 +19,11 @@ interface HeroProps {
 
 const isMobile = () => window.innerWidth <= 600;
 
+// ─── Get hero shoes, sorted by display order ─────────
+const heroShoes = shoes
+  .filter((s) => s.heroOrder !== undefined)
+  .sort((a, b) => a.heroOrder! - b.heroOrder!);
+
 const Hero = forwardRef<HTMLDivElement, HeroProps>(
   (
     { onShoeSelect, activeIndex, setActiveIndex, selectedShoe, isAnimating },
@@ -30,7 +35,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
     const expandShoe = (index: number) => {
       document.body.style.overflow = "hidden";
 
-      shoes.forEach((_, i) => {
+      heroShoes.forEach((_, i) => {
         const shoe = shoeRefs.current[i];
         if (!shoe) return;
         const img = shoe.querySelector<HTMLImageElement>(
@@ -83,7 +88,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
     };
 
     const resetShoes = () => {
-      shoes.forEach((_, i) => {
+      heroShoes.forEach((_, i) => {
         const shoe = shoeRefs.current[i];
         if (!shoe) return;
         const img = shoe.querySelector<HTMLImageElement>(
@@ -92,7 +97,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
 
         if (isMobile()) {
           gsap.to(shoe, {
-            height: `${100 / shoes.length}%`,
+            height: `${100 / heroShoes.length}%`,
             duration: 0.5,
             ease: "power2.out",
             onComplete: () => {
@@ -102,11 +107,11 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
           });
         } else {
           gsap.to(shoe, {
-            width: `${100 / shoes.length}%`,
+            width: `${100 / heroShoes.length}%`,
             duration: 0.5,
             ease: "power2.out",
             onComplete: () => {
-              shoe.style.width = `${100 / shoes.length}%`;
+              shoe.style.width = `${100 / heroShoes.length}%`;
             },
           });
         }
@@ -138,7 +143,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
             clearInterval(checkScroll);
             setActiveIndex(index);
             expandShoe(index);
-            onShoeSelect(shoes[index]);
+            onShoeSelect(heroShoes[index]);
           }
         }, 50);
       }
@@ -152,14 +157,14 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
         setActiveIndex(null);
         setSelectedSizes([]);
 
-        shoes.forEach((_, i) => {
+        heroShoes.forEach((_, i) => {
           const shoe = shoeRefs.current[i];
           if (!shoe) return;
           const img = shoe.querySelector<HTMLImageElement>(
             `.${styles.shoeImage}`,
           );
 
-          shoe.style.width = `${100 / shoes.length}%`;
+          shoe.style.width = `${100 / heroShoes.length}%`;
           shoe.style.height = "";
           shoe.style.flex = "";
           shoe.style.overflow = "hidden";
@@ -189,7 +194,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
             className={styles.arrowIcon}
           />
 
-          {shoes.map((shoe, index) => (
+          {heroShoes.map((shoe, index) => (
             <div
               key={shoe.name}
               ref={(el) => {
@@ -198,7 +203,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
               className={styles.shoeItem}
               style={{
                 backgroundColor: shoe.color,
-                width: `${100 / shoes.length}%`,
+                width: `${100 / heroShoes.length}%`,
               }}
               onClick={() => handleClick(index)}
             >

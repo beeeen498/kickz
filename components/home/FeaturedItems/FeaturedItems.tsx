@@ -3,7 +3,7 @@
 import { useRef, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { featuredShoes } from "@/data/featuredShoes";
+import { shoes } from "@/data/shoes";
 import styles from "./FeaturedItems.module.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -44,6 +44,11 @@ const FeaturedItems = () => {
     return () => ctx.revert();
   }, []);
 
+  // ─── Get featured shoes, sorted by display order ─────
+  const featuredShoes = shoes
+    .filter((s) => s.featuredOrder !== undefined)
+    .sort((a, b) => a.featuredOrder! - b.featuredOrder!);
+
   return (
     <section className={styles.featuredSection} ref={sectionRef} id="featured">
       {/* ─── Section header ──────────────────────────── */}
@@ -57,14 +62,13 @@ const FeaturedItems = () => {
       {/* ─── Bento grid ──────────────────────────────── */}
       <div className={styles.grid}>
         {featuredShoes.map((shoe) => {
-          const isTall = shoe.id === "moon-boot";
-
           return (
             <div
               key={shoe.id}
               className={`
                 ${styles.card}
-                ${isTall ? styles.cardTall : ""}
+                ${shoe.featuredSize === "tall" ? styles.cardTall : ""}
+                ${shoe.featuredSize === "wide" ? styles.cardWide : ""}
               `}
             >
               {/* ─── Image ─────────────────────────── */}
