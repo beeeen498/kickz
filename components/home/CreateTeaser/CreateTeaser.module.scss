@@ -1,0 +1,108 @@
+// ─── Create Your Own teaser section ──────────────────────
+.section {
+  background: black;
+  display: flex;
+  align-items: center;
+  padding: 80px 5%;
+  gap: 60px;
+
+  // ─── Left side — shoe image ────────────────────────
+  .imageWrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+
+    .shoeImage {
+      width: 100%;
+      max-width: 550px;
+      object-fit: contain;
+    }
+  }
+
+  // ─── Right side — text + CTA ───────────────────────
+  .content {
+    flex: 1;
+    color: white;
+
+    // ─── Small label ─────────────────────────────────
+    .label {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--green);
+      margin: 0 0 16px;
+    }
+
+    // ─── Big headline ────────────────────────────────
+    .headline {
+      font-size: 52px;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin: 0 0 20px;
+    }
+
+    // ─── Description ─────────────────────────────────
+    .description {
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.7);
+      max-width: 400px;
+      margin: 0 0 32px;
+    }
+
+    // ─── CTA button ──────────────────────────────────
+    .ctaBtn {
+      display: inline-block;
+      padding: 16px 48px;
+      background: var(--green);
+      color: black;
+      border: none;
+      border-radius: 50px;
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+// ─── Tablet ──────────────────────────────────────────────
+@media screen and (max-width: 800px) {
+  .section {
+    gap: 40px;
+
+    .content {
+      .headline {
+        font-size: 36px;
+      }
+    }
+  }
+}
+
+// ─── Mobile — stack vertically ───────────────────────────
+@media screen and (max-width: 600px) {
+  .section {
+    flex-direction: column;
+    padding: 60px 4%;
+    text-align: center;
+
+    .content {
+      .headline {
+        font-size: 32px;
+      }
+
+      .description {
+        max-width: 100%;
+      }
+    }
+  }
+}

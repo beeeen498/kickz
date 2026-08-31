@@ -9,6 +9,7 @@ import Header from "@/components/shared/HomepageHeader/HomepageHeader";
 import Hero from "@/components/home/Hero/Hero";
 import LogoCarousel from "@/components/home/LogoCarousel/LogoCarousel";
 import FeaturedItems from "@/components/home/FeaturedItems/FeaturedItems";
+import CreateTeaser from "@/components/home/CreateTeaser/CreateTeaser";
 import useHeroAnimation from "@/hooks/useHeroAnimation";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -106,6 +107,9 @@ const Page = () => {
 
       {/* featured items grid */}
       <FeaturedItems />
+
+      {/* create your own teaser */}
+      <CreateTeaser />
     </div>
   );
 };
