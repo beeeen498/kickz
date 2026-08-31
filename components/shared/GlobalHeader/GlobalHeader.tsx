@@ -1,17 +1,17 @@
-import { forwardRef, useState, useEffect } from "react";
-import styles from "./Header.module.scss";
-import Nav from "../Nav/Nav";
-import CartIcon from "./CartIcon";
+"use client";
 
-const Header = forwardRef<HTMLElement>((_, ref) => {
+import { useState, useEffect } from "react";
+import styles from "./GlobalHeader.module.scss";
+import Nav from "../Nav/Nav";
+import GlobalCartIcon from "./GlobalCartIcon";
+
+const GlobalHeader = () => {
   const [scrolled, setScrolled] = useState(false);
 
-  // ─── Toggle sticky header on scroll ─────────────────
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
     };
-
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -19,7 +19,6 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
   return (
     <header
       className={`${styles.headerContainer} ${scrolled ? styles.scrolled : ""}`}
-      ref={ref}
     >
       <div className={styles.headerDiv}>
         {/* logo */}
@@ -29,18 +28,16 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
 
         {/* navigation */}
         <div className={styles.nav}>
-          <Nav scrolled={scrolled}/>
+          <Nav scrolled={scrolled} />
         </div>
 
         {/* icons */}
         <div className={styles.icons}>
-          <CartIcon />
+          <GlobalCartIcon />
         </div>
       </div>
     </header>
   );
-});
+};
 
-Header.displayName = "Header";
-
-export default Header;
+export default GlobalHeader;

@@ -1,12 +1,14 @@
 .headerContainer {
-  position: absolute;
   display: flex;
   text-transform: uppercase;
   justify-content: center;
   width: 100%;
-  transform: translateY(31px);
   font-weight: 500;
   z-index: 2;
+  background: black;
+  color: white;
+  position: sticky;
+  top: 0;
 
   .headerDiv {
     display: flex;
@@ -20,12 +22,11 @@
       .logoText {
         font-weight: 800;
         cursor: pointer;
+        color: white;
         transition: color 0.2s;
 
         &:hover {
-          cursor: pointer;
           color: #32fc79;
-          transition: 0.2s;
         }
       }
     }
@@ -33,6 +34,14 @@
     .nav {
       margin: 0 auto;
       flex: 1;
+
+      a {
+        color: white;
+      }
+
+      li::after {
+        background-color: white !important;
+      }
     }
 
     .icons {
@@ -43,6 +52,7 @@
 
       .icon {
         cursor: pointer;
+        color: white;
       }
     }
 
@@ -54,6 +64,7 @@
       display: flex;
       align-items: center;
       padding: 0;
+      color: white;
 
       .cartCount {
         position: absolute;
@@ -73,32 +84,16 @@
     }
   }
 
-  // ─── Sticky header on scroll ────────────────────────────
+  // sticky on scroll
   &.scrolled {
-    position: fixed;
+    position: sticky;
     top: 0;
-    transform: none !important;
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
+    background: rgba(0, 0, 0, 0.9);
     transition: background 0.3s ease;
-
-    .headerDiv {
-      .logo {
-        .logoText {
-          color: white;
-        }
-      }
-
-      .icons {
-        .icon {
-          color: white;
-        }
-      }
-    }
   }
 }
 
-// ——— mobile ———
+// mobile
 @media screen and (max-width: 600px) {
   .headerContainer {
     .headerDiv {
@@ -109,14 +104,12 @@
         flex: none;
       }
 
-      // nav (burger) sits after cart icon
       .nav {
         flex: none;
         margin: 0;
         order: 3;
       }
 
-      // cart icon pushes to the right
       .icons {
         flex: none;
         margin-left: auto;

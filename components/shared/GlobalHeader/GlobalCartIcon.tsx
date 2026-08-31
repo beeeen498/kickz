@@ -2,12 +2,11 @@
 
 import { LuShoppingBag } from "react-icons/lu";
 import useCartStore from "@/store/useCartStore";
-import styles from "./Header.module.scss";
+import styles from "./GlobalHeader.module.scss";
 
-const CartIcon = () => {
+const GlobalCartIcon = () => {
   const { items, toggleCart } = useCartStore();
 
-  // ─── Total items count ──────────────────────────────
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -16,10 +15,10 @@ const CartIcon = () => {
       onClick={toggleCart}
       aria-label="Open cart"
     >
-      <LuShoppingBag size={20} className={styles.icon} />
+      <LuShoppingBag size={20} />
       {count > 0 && <span className={styles.cartCount}>{count}</span>}
     </button>
   );
 };
 
-export default CartIcon;
+export default GlobalCartIcon;
