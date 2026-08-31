@@ -1,10 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { FaInstagram, FaTiktok, FaXTwitter } from "react-icons/fa6";
 import styles from "./Footer.module.scss";
 
 const Footer = () => {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  // ─── Basic email validation ─────────────────────────
+  const isValidEmail = (value: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  };
+
+  // ─── Handle subscribe ──────────────────────────────
+  const handleSubscribe = () => {
+    if (!email.trim()) {
+      setError("Please enter your email");
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email");
+      return;
+    }
+
+    setError("");
+    setSubscribed(true);
+  };
+
   return (
     <footer className={styles.footer}>
       {/* ─── Main footer content ─────────────────────── */}
@@ -25,41 +51,40 @@ const Footer = () => {
 
         {/* ─── Newsletter ──────────────────────────── */}
         <div className={styles.newsletterBlock}>
-          <p className={styles.newsletterTitle}>Stay in the loop</p>
-          <div className={styles.newsletterForm}>
-            <input
-              type="email"
-              placeholder="Your email"
-              className={styles.emailInput}
-            />
-            <button className={styles.subscribeBtn}>Subscribe</button>
-          </div>
+          {subscribed ? (
+            <p className={styles.successMessage}>You're in! 🎉</p>
+          ) : (
+            <>
+              <p className={styles.newsletterTitle}>Stay in the loop</p>
+              <div className={styles.newsletterForm}>
+                <input
+                  type="email"
+                  placeholder="Your email"
+                  className={`${styles.emailInput} ${error ? styles.emailInputError : ""}`}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (error) setError("");
+                  }}
+                />
+                <button className={styles.subscribeBtn} onClick={handleSubscribe}>
+                  Subscribe
+                </button>
+              </div>
+              {error && <p className={styles.errorMessage}>{error}</p>}
+            </>
+          )}
         </div>
 
         {/* ─── Social icons ────────────────────────── */}
         <div className={styles.socials}>
-          <a
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-          >
+          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
             <FaInstagram size={22} />
           </a>
-          <a
-            href="https://tiktok.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TikTok"
-          >
+          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
             <FaTiktok size={22} />
           </a>
-          <a
-            href="https://x.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="X"
-          >
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">
             <FaXTwitter size={22} />
           </a>
         </div>

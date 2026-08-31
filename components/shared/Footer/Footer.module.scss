@@ -153,6 +153,27 @@
       }
     }
   }
+
+  // ─── Error message ───────────────────────────────────
+  .errorMessage {
+    font-size: 13px;
+    color: #ff4444;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  // ─── Error state on input ────────────────────────────
+  .emailInputError {
+    border-color: #ff4444 !important;
+  }
+
+  // ─── Success message ─────────────────────────────────
+  .successMessage {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+  }
 }
 
 // ─── Mobile ──────────────────────────────────────────────
