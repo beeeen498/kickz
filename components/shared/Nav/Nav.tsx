@@ -39,6 +39,9 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
       {/* nav links */}
       <ul className={`${styles.navList} ${isOpen ? styles.navListOpen : ""}`}>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
+          <a href="#hero">Home</a>
+        </li>
+        <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
           <Link href="/store">Shop</Link>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>

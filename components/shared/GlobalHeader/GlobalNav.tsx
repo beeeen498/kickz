@@ -53,6 +53,9 @@ const GlobalNav = () => {
       <nav className={styles.desktopNav}>
         <ul className={styles.navList}>
           <li className={styles.navListItem}>
+            <Link href="/">Home</Link>
+          </li>
+          <li className={styles.navListItem}>
             <Link href="/store">Shop</Link>
           </li>
           <li className={styles.navListItem}>
@@ -85,6 +88,9 @@ const GlobalNav = () => {
               </button>
 
               <ul className={styles.mobileList}>
+                <li onClick={() => setIsOpen(false)}>
+                  <Link href="/">Home</Link>
+                </li>
                 <li onClick={() => setIsOpen(false)}>
                   <Link href="/store">Shop</Link>
                 </li>

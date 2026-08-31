@@ -177,6 +177,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
       <section
         className={styles.heroContainer}
         ref={ref}
+        id="hero"
         style={{ height: selectedShoe ? "200vh" : "100vh" }}
       >
         {/* shoe panels (top half) */}

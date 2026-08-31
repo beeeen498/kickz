@@ -7,54 +7,61 @@ import styles from "./Footer.module.scss";
 const Footer = () => {
   return (
     <footer className={styles.footer}>
-      {/* ─── Three diagonal sections ─────────────────── */}
+      {/* ─── Main footer content ─────────────────────── */}
       <div className={styles.sections}>
-        {/* ─── Section 1: Logo + tagline ──────────────── */}
-        <div className={styles.section1}>
-          <div className={styles.content}>
-            <span className={styles.logo}>kickz</span>
-            <p className={styles.tagline}>Step into style</p>
+        {/* ─── Logo + tagline ──────────────────────── */}
+        <div className={styles.logoBlock}>
+          <span className={styles.logo}>kickz</span>
+          <p className={styles.tagline}>Step into style</p>
+        </div>
+
+        {/* ─── Nav links ───────────────────────────── */}
+        <nav className={styles.navLinks}>
+          <Link href="/#hero">Home</Link>
+          <Link href="/store">Shop</Link>
+          <a href="#featured">New Drops</a>
+          <Link href="/create">Create</Link>
+        </nav>
+
+        {/* ─── Newsletter ──────────────────────────── */}
+        <div className={styles.newsletterBlock}>
+          <p className={styles.newsletterTitle}>Stay in the loop</p>
+          <div className={styles.newsletterForm}>
+            <input
+              type="email"
+              placeholder="Your email"
+              className={styles.emailInput}
+            />
+            <button className={styles.subscribeBtn}>Subscribe</button>
           </div>
         </div>
 
-        {/* ─── Section 2: Nav links + social icons ───── */}
-        <div className={styles.section2}>
-          <div className={styles.content}>
-            {/* nav links */}
-            <nav className={styles.navLinks}>
-              <Link href="/store">Shop</Link>
-              <a href="#featured">New Drops</a>
-              <Link href="/create">Create</Link>
-            </nav>
-
-            {/* social icons */}
-            <div className={styles.socials}>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-                <FaInstagram size={22} />
-              </a>
-              <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
-                <FaTiktok size={22} />
-              </a>
-              <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">
-                <FaXTwitter size={22} />
-              </a>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── Section 3: Newsletter ─────────────────── */}
-        <div className={styles.section3}>
-          <div className={styles.content}>
-            <p className={styles.newsletterTitle}>Stay in the loop</p>
-            <div className={styles.newsletterForm}>
-              <input
-                type="email"
-                placeholder="Your email"
-                className={styles.emailInput}
-              />
-              <button className={styles.subscribeBtn}>Subscribe</button>
-            </div>
-          </div>
+        {/* ─── Social icons ────────────────────────── */}
+        <div className={styles.socials}>
+          <a
+            href="https://instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+          >
+            <FaInstagram size={22} />
+          </a>
+          <a
+            href="https://tiktok.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+          >
+            <FaTiktok size={22} />
+          </a>
+          <a
+            href="https://x.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X"
+          >
+            <FaXTwitter size={22} />
+          </a>
         </div>
       </div>
 
