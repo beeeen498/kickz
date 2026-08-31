@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import styles from "./GlobalHeader.module.scss";
-import Nav from "../Nav/Nav";
+import GlobalNav from "./GlobalNav";
 import GlobalCartIcon from "./GlobalCartIcon";
 
 const GlobalHeader = () => {
@@ -21,17 +21,14 @@ const GlobalHeader = () => {
       className={`${styles.headerContainer} ${scrolled ? styles.scrolled : ""}`}
     >
       <div className={styles.headerDiv}>
-        {/* logo */}
         <div className={styles.logo}>
           <span className={styles.logoText}>kickz</span>
         </div>
 
-        {/* navigation */}
         <div className={styles.nav}>
-          <Nav scrolled={scrolled} />
+          <GlobalNav />
         </div>
 
-        {/* icons */}
         <div className={styles.icons}>
           <GlobalCartIcon />
         </div>

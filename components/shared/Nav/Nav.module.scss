@@ -98,6 +98,11 @@
     .burgerWhite {
       .burgerLine {
         background-color: white;
+
+        // force black X when menu is open
+        &.open {
+          background-color: black;
+        }
       }
     }
 
@@ -105,7 +110,7 @@
     .overlay {
       display: block;
       position: fixed;
-      top: -31px;
+      top: 0;
       left: 0;
       right: 0;
       bottom: 0;
@@ -124,7 +129,7 @@
     // side panel
     .navList {
       position: fixed;
-      top: -31px;
+      top: 0;
       right: 0;
       width: 70%;
       height: 100dvh;
@@ -137,13 +142,30 @@
       margin: 0;
       z-index: 10;
       transform: translateX(100%);
-      transition: none; // no transition by default — prevents slide-in on resize
+      transition: none;
       overflow: hidden;
+      border-left: 1px solid black;
+
+      // force black text on white panel
+      a {
+        color: black !important;
+      }
+
+      // underline on hover
+      .navListItem {
+        &::after {
+          background-color: black !important;
+        }
+
+        &:hover::after {
+          transform: translateX(-50%) scaleX(1);
+        }
+      }
 
       &.navListOpen {
         transform: translateX(0);
         font-size: 20px;
-        transition: transform 0.3s ease; // only animate when opening
+        transition: transform 0.3s ease;
       }
     }
   }

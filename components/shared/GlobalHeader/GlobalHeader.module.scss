@@ -4,10 +4,11 @@
   justify-content: center;
   width: 100%;
   font-weight: 500;
-  z-index: 2;
+  z-index: 50;
   background: black;
   color: white;
   position: sticky;
+  padding: 10px 0;
   top: 0;
 
   .headerDiv {
@@ -17,7 +18,7 @@
     width: 90%;
 
     .logo {
-      flex: 1;
+      flex: none;
 
       .logoText {
         font-weight: 800;
@@ -35,17 +36,20 @@
       margin: 0 auto;
       flex: 1;
 
-      a {
-        color: white;
-      }
-
       li::after {
         background-color: white !important;
+      }
+
+      // only make links white on desktop
+      @media screen and (min-width: 601px) {
+        a {
+          color: white;
+        }
       }
     }
 
     .icons {
-      flex: 1;
+      flex: none;
       display: flex;
       justify-content: flex-end;
       gap: 20px;
