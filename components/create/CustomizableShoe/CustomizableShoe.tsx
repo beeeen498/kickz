@@ -11,6 +11,7 @@ interface CustomizableShoeProps {
   meshParts: MeshPart[];
   selectedPart: string | null;
   highlightedPart: string | null;
+  onStoreReady: (store: any) => void;
 }
 
 // ─── Camera animator — smoothly moves orbit target to selected mesh ──
@@ -66,7 +67,11 @@ const CameraAnimator = ({
 };
 
 // ─── 3D shoe model ───────────────────────────────────────
-const ShoeModel = ({ meshParts, selectedPart, highlightedPart }: CustomizableShoeProps) => {
+const ShoeModel = ({
+  meshParts,
+  selectedPart,
+  highlightedPart,
+}: CustomizableShoeProps) => {
   const { scene } = useGLTF("/assets/3d-models/create-shoe/custom-shoe.glb");
   const initialized = useRef(false);
 
@@ -135,10 +140,22 @@ const ShoeModel = ({ meshParts, selectedPart, highlightedPart }: CustomizableSho
 
 // ─── Canvas wrapper ──────────────────────────────────────
 const CustomizableShoe = (props: CustomizableShoeProps) => {
+  const StoreExposer = ({ onReady }: { onReady: (store: any) => void }) => {
+    const store = useThree();
+    useEffect(() => {
+      onReady(store);
+    }, [store, onReady]);
+    return null;
+  };
+
   return (
-    <Canvas camera={{ position: [7, 0, 0], fov: 40 }}>
+    <Canvas
+      camera={{ position: [7, 0, 0], fov: 40 }}
+      gl={{ preserveDrawingBuffer: true }}
+    >
       <Suspense fallback={null}>
         <ShoeModel {...props} />
+        <StoreExposer onReady={props.onStoreReady} />
 
         {/* lighting */}
         <ambientLight intensity={2} />

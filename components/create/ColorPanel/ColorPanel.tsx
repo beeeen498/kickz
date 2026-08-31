@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MeshPart, presets } from "@/data/meshParts";
 import { ShoeType } from "@/types";
-import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
+import useCartStore from "@/store/useCartStore";
 import styles from "./ColorPanel.module.scss";
 
 // ─── Props ───────────────────────────────────────────────
@@ -17,6 +17,7 @@ interface ColorPanelProps {
   activePreset: string | null;
   shoeName: string;
   onNameChange: (name: string) => void;
+  captureScreenshot: () => string;
 }
 
 const ColorPanel = ({
@@ -29,24 +30,39 @@ const ColorPanel = ({
   activePreset,
   shoeName,
   onNameChange,
+  captureScreenshot,
 }: ColorPanelProps) => {
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
-
-  const customShoe: ShoeType = {
-    id: "custom-shoe",
-    name: shoeName || "CUSTOM SHOE",
-    img: "/assets/images/shoes/custom-shoe.png",
-    color: "#808080",
-    model: "",
-    description: "Your one-of-a-kind custom design.",
-    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
-    price: 250,
-  };
+  const { addItem, openCart } = useCartStore();
 
   const toggleSize = (size: number) => {
     setSelectedSizes((prev) =>
       prev.includes(size) ? prev.filter((s) => s !== size) : [...prev, size],
     );
+  };
+
+  // ─── Add to cart with screenshot ───────────────────────
+  const handleAddToCart = () => {
+    if (selectedSizes.length === 0) return;
+
+    const screenshot = captureScreenshot();
+
+    const customShoe: ShoeType = {
+      id: `custom-${Date.now()}`,
+      name: shoeName || "CUSTOM SHOE",
+      img: screenshot,
+      color: "#808080",
+      model: "",
+      description: "Your one-of-a-kind custom design.",
+      sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+      price: 250,
+    };
+
+    selectedSizes.forEach((size) => {
+      addItem(customShoe, size);
+    });
+
+    openCart();
   };
 
   return (
@@ -79,7 +95,6 @@ const ColorPanel = ({
             className={`${styles.presetBtn} ${activePreset === preset.name ? styles.presetBtnActive : ""}`}
             onClick={() => onApplyPreset(preset.name, preset.colors)}
           >
-            {/* mini color preview */}
             <div className={styles.presetSwatches}>
               {Object.values(preset.colors)
                 .slice(0, 4)
@@ -124,11 +139,11 @@ const ColorPanel = ({
 
       {/* ─── Footer — size selection + add to cart ──── */}
       <div className={styles.footer}>
-        <p className={styles.price}>${customShoe.price}</p>
+        <p className={styles.price}>$250</p>
         <div className={styles.sizeSection}>
           <p className={styles.sizeLabel}>Select Size</p>
           <div className={styles.sizeGrid}>
-            {customShoe.sizes.map((size) => (
+            {[38, 39, 40, 41, 42, 43, 44, 45].map((size) => (
               <button
                 key={size}
                 className={`${styles.sizeBtn} ${selectedSizes.includes(size) ? styles.sizeBtnActive : ""}`}
@@ -139,7 +154,15 @@ const ColorPanel = ({
             ))}
           </div>
         </div>
-        <AddToCartBtn shoe={customShoe} selectedSizes={selectedSizes} />
+
+        {/* custom add to cart button with screenshot */}
+        <button
+          className={styles.addToCartBtn}
+          onClick={handleAddToCart}
+          disabled={selectedSizes.length === 0}
+        >
+          {selectedSizes.length === 0 ? "Select a Size" : "Add to Cart"}
+        </button>
       </div>
     </div>
   );

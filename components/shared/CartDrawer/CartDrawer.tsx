@@ -78,7 +78,7 @@ const CartDrawer = () => {
                     <img src={item.shoe.img} alt={item.shoe.name} />
                   </div>
 
-                  {/* ─── Details ─────────────────────── */}
+                  {/* Details */}
                   <div className={styles.itemDetails}>
                     <span className={styles.itemName}>{item.shoe.name}</span>
                     <span className={styles.itemSize}>Size {item.size}</span>

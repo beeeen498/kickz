@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { getDefaultParts, MeshPart } from "@/data/meshParts";
 import CustomizableShoe from "@/components/create/CustomizableShoe/CustomizableShoe";
 import ColorPanel from "@/components/create/ColorPanel/ColorPanel";
@@ -34,8 +34,14 @@ const ShoeCustomizer = () => {
   const [selectedPart, setSelectedPart] = useState<string | null>(null);
   const [highlightedPart, setHighlightedPart] = useState<string | null>(null);
   const [shoeName, setShoeName] = useState("");
-  const [loaded, setLoaded] = useState(false);
   const [activePreset, setActivePreset] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const canvasWrapperRef = useRef<HTMLDivElement>(null);
+  const threeStore = useRef<any>(null);
+
+  const handleStoreReady = useCallback((store: any) => {
+    threeStore.current = store;
+  }, []);
 
   // ─── Load saved design on mount ────────────────────────
   useEffect(() => {
@@ -55,6 +61,55 @@ const ShoeCustomizer = () => {
     if (!loaded) return;
     localStorage.setItem(NAME_KEY, shoeName);
   }, [shoeName, loaded]);
+
+  // ─── Capture canvas screenshot ─────────────────────────
+  const captureScreenshot = useCallback((): string => {
+    if (!canvasWrapperRef.current || !threeStore.current) return "";
+    const canvas = canvasWrapperRef.current.querySelector("canvas");
+    if (!canvas) return "";
+
+    const { camera, gl, scene, controls } = threeStore.current;
+
+    const savedPos = camera.position.clone();
+    const savedTarget = controls?.target?.clone();
+    camera.position.set(5.4, 0, -1);
+    camera.lookAt(-20, 0, 0);
+    camera.rotation.z = Math.PI / 1.3;
+    if (controls) {
+      controls.enabled = false;
+      controls.target.set(0, 0, 0);
+    }
+
+    const savedFov = camera.fov;
+    camera.fov = 58;
+    camera.updateProjectionMatrix();
+
+    gl.render(scene, camera);
+
+    camera.fov = savedFov;
+    camera.updateProjectionMatrix();
+
+    // shrink to a small thumbnail to save localStorage space
+    const tempCanvas = document.createElement("canvas");
+    tempCanvas.width = 300;
+    tempCanvas.height = 300;
+    const ctx = tempCanvas.getContext("2d");
+    // crop the center of the canvas
+    const cropSize = Math.min(canvas.width, canvas.height) * 0.725;
+    const cropX = (canvas.width - cropSize) / 2;
+    const cropY = (canvas.height - cropSize) / 2 + 160;
+    ctx?.drawImage(canvas, cropX, cropY, cropSize, cropSize, 0, 0, 300, 300);
+    const dataUrl = tempCanvas.toDataURL("image/png");
+
+    camera.position.copy(savedPos);
+    if (controls && savedTarget) {
+      controls.target.copy(savedTarget);
+      controls.enabled = true;
+      controls.update();
+    }
+
+    return dataUrl;
+  }, []);
 
   // ─── Select a part (from panel only) ───────────────────
   const handleSelectPart = useCallback((meshName: string) => {
@@ -95,8 +150,8 @@ const ShoeCustomizer = () => {
     setMeshParts(getDefaultParts());
     setSelectedPart(null);
     setHighlightedPart(null);
-    setActivePreset(null);
     setShoeName("");
+    setActivePreset(null);
     localStorage.removeItem(PARTS_KEY);
     localStorage.removeItem(NAME_KEY);
   }, []);
@@ -104,11 +159,12 @@ const ShoeCustomizer = () => {
   return (
     <div className={styles.customizer}>
       {/* ─── 3D canvas (left / top on mobile) ────────── */}
-      <div className={styles.canvasWrapper}>
+      <div className={styles.canvasWrapper} ref={canvasWrapperRef}>
         <CustomizableShoe
           meshParts={meshParts}
           selectedPart={selectedPart}
           highlightedPart={highlightedPart}
+          onStoreReady={handleStoreReady}
         />
       </div>
 
@@ -124,6 +180,7 @@ const ShoeCustomizer = () => {
           activePreset={activePreset}
           shoeName={shoeName}
           onNameChange={setShoeName}
+          captureScreenshot={captureScreenshot}
         />
       </div>
     </div>
