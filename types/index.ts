@@ -1,6 +1,7 @@
 export interface ShoeType {
   id: string;
   name: string;
+  brand: string;
   img: string;
   color: string;
   model: string;
@@ -9,7 +10,7 @@ export interface ShoeType {
   price: number;
 
   // ─── Homepage placement ─────────────────────────────
-  heroOrder?: number; // position in hero panels (1, 2, 3…)
-  featuredOrder?: number; // position in "New Drops" grid (1, 2, 3…)
-  featuredSize?: "tall" | "wide"; // bento grid card size
+  heroOrder?: number;
+  featuredOrder?: number;
+  featuredSize?: "tall" | "wide";
 }

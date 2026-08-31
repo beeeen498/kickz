@@ -3,10 +3,21 @@
   background: white;
   padding: 40px 5%;
   min-height: 100vh;
+  box-sizing: border-box;
+
+  * {
+    box-sizing: border-box;
+  }
 
   // ─── Header ────────────────────────────────────────
   .header {
     margin-bottom: 40px;
+
+    .headerTop {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
 
     .title {
       font-size: 42px;
@@ -19,20 +30,133 @@
       color: #666;
       margin-top: 8px;
     }
+
+    .filterToggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      background: none;
+      border: 2px solid black;
+      border-radius: 50px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: black;
+        color: white;
+      }
+    }
+  }
+
+  // ─── Content — sidebar + grid ──────────────────────
+  .content {
+    display: flex;
+    gap: 40px;
+  }
+
+  // ─── Filters sidebar ──────────────────────────────
+  .filters {
+    width: 220px;
+    flex-shrink: 0;
+
+    .filterGroup {
+      margin-bottom: 32px;
+
+      .filterTitle {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 12px;
+      }
+    }
+
+    // ─── Brand checkboxes ────────────────────────────
+    .brandList {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      .brandItem {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+
+        .checkbox {
+          width: 18px;
+          height: 18px;
+          cursor: pointer;
+          accent-color: black;
+        }
+
+        .brandName {
+          font-size: 14px;
+          font-weight: 500;
+        }
+      }
+    }
+
+    // ─── Price slider ────────────────────────────────
+    .priceSlider {
+      width: 100%;
+      cursor: pointer;
+      accent-color: black;
+    }
+
+    .priceLabels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+    }
   }
 
   // ─── Shoe grid ─────────────────────────────────────
   .grid {
+    flex: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(auto-fill, 300px);
     gap: 20px;
+  }
+
+  // ─── No results ────────────────────────────────────
+  .noResults {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 16px;
+    color: #999;
+    padding: 60px 0;
   }
 }
 
 // ─── Tablet ──────────────────────────────────────────────
 @media screen and (max-width: 800px) {
   .storeSection {
+    .content {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .filters {
+      width: 100%;
+      display: flex;
+      gap: 24px;
+
+      .filterGroup {
+        flex: 1;
+        margin-bottom: 0;
+      }
+    }
+
     .grid {
       grid-template-columns: repeat(2, 1fr);
     }
@@ -48,6 +172,11 @@
       .title {
         font-size: 28px;
       }
+    }
+
+    .filters {
+      flex-direction: column;
+      gap: 16px;
     }
 
     .grid {

@@ -18,6 +18,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 130,
     heroOrder: 1,
+    brand: "Nike",
   },
   {
     id: "air-jordan",
@@ -30,6 +31,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 180,
     heroOrder: 2,
+    brand: "Air Jordan",
   },
   {
     id: "dunk-low",
@@ -42,6 +44,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 120,
     heroOrder: 3,
+    brand: "Nike",
   },
 
   // ─── Featured shoes ───────────────────────────────────
@@ -56,6 +59,7 @@ export const shoes: ShoeType[] = [
     price: 200,
     featuredOrder: 1,
     featuredSize: "tall",
+    brand: "Moon Boot",
   },
   {
     id: "puma-axis",
@@ -67,6 +71,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 110,
     featuredOrder: 2,
+    brand: "Puma",
   },
   {
     id: "yeezy-350",
@@ -78,6 +83,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 230,
     featuredOrder: 3,
+    brand: "Yeezy",
   },
   {
     id: "new-balance-997",
@@ -89,6 +95,7 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 130,
     featuredOrder: 4,
+    brand: "New Balance",
   },
   {
     id: "nike-pegasus",
@@ -100,5 +107,6 @@ export const shoes: ShoeType[] = [
     sizes: [38, 39, 40, 41, 42, 43, 44, 45],
     price: 120,
     featuredOrder: 5,
+    brand: "Nike",
   },
 ];
