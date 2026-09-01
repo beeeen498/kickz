@@ -1,6 +1,7 @@
 "use client";
 
 import useCartStore from "@/store/useCartStore";
+import useToastStore from "@/store/useToastStore";
 import { ShoeType } from "@/types";
 import styles from "./AddToCartBtn.module.scss";
 
@@ -10,7 +11,8 @@ interface AddToCartBtnProps {
 }
 
 const AddToCartBtn = ({ shoe, selectedSizes }: AddToCartBtnProps) => {
-  const { addItem, openCart } = useCartStore();
+  const { addItem } = useCartStore();
+  const { showToast } = useToastStore();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -21,7 +23,12 @@ const AddToCartBtn = ({ shoe, selectedSizes }: AddToCartBtnProps) => {
       addItem(shoe, size);
     });
 
-    openCart();
+    // ─── Show toast instead of opening drawer ─────────
+    showToast(
+      selectedSizes.length === 1
+        ? `${shoe.name} added to cart!`
+        : `${shoe.name} (${selectedSizes.length} sizes) added to cart!`,
+    );
   };
 
   return (

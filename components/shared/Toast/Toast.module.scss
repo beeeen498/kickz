@@ -1,0 +1,44 @@
+// ─── Toast notification ──────────────────────────────────
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 200;
+  background: black;
+  color: white;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+
+  // ─── Visible state ─────────────────────────────────
+  &Visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .message {
+    white-space: nowrap;
+  }
+}
+
+// ─── Mobile — centered at bottom ─────────────────────────
+@media screen and (max-width: 600px) {
+  .toast {
+    right: 50%;
+    transform: translateX(50%) translateY(20px);
+
+    &Visible {
+      transform: translateX(50%) translateY(0);
+    }
+  }
+}

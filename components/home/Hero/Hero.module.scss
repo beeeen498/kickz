@@ -31,10 +31,14 @@
       overflow: hidden;
       will-change: transform;
 
-      .shoeImage {
-        height: 400px;
+      .shoeImageWrapper {
         position: absolute;
         z-index: 2;
+        transform: scaleX(-1) rotate(30deg);
+      }
+
+      .shoeImage {
+        height: 400px;
         cursor: pointer;
         filter: drop-shadow(30px 30px 20px rgba(0, 0, 0, 0.4));
       }

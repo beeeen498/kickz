@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MeshPart, presets } from "@/data/meshParts";
 import { ShoeType } from "@/types";
+import useToastStore from "@/store/useToastStore";
 import useCartStore from "@/store/useCartStore";
 import styles from "./ColorPanel.module.scss";
 
@@ -33,7 +34,8 @@ const ColorPanel = ({
   captureScreenshot,
 }: ColorPanelProps) => {
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
-  const { addItem, openCart } = useCartStore();
+  const { addItem } = useCartStore();
+  const { showToast } = useToastStore();
 
   const toggleSize = (size: number) => {
     setSelectedSizes((prev) =>
@@ -53,6 +55,7 @@ const ColorPanel = ({
       img: screenshot,
       color: "#808080",
       model: "",
+      brand: "",
       description: "Your one-of-a-kind custom design.",
       sizes: [38, 39, 40, 41, 42, 43, 44, 45],
       price: 250,
@@ -62,7 +65,11 @@ const ColorPanel = ({
       addItem(customShoe, size);
     });
 
-    openCart();
+    showToast(
+      selectedSizes.length === 1
+        ? `${customShoe.name} added to cart!`
+        : `${customShoe.name} (${selectedSizes.length} sizes) added to cart!`,
+    );
   };
 
   return (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@/styles/main.scss";
 import CartDrawer from "@/components/shared/CartDrawer/CartDrawer";
 import Footer from "@/components/shared/Footer/Footer";
+import Toast from "@/components/shared/Toast/Toast";
 
 export const metadata: Metadata = {
   title: "Kickz",
@@ -22,6 +23,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <CartDrawer />
+        <Toast />
       </body>
     </html>
   );

@@ -46,7 +46,7 @@ const useHeroAnimation = (
       tl.from(
         heroRef.current!.querySelectorAll(`.${heroStyles.shoeImage}`),
         {
-          x: (i, _t, list) => (i === list.length - 1 ? 1000 : -1000),
+          x: (i, _t, list) => (i === list.length - 1 ? -1000 : 1000),
           scale: 3,
           duration: 1.5,
           ease: "power3.out",

@@ -68,7 +68,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
               },
             });
           }
-          gsap.to(img, { rotation: 30, duration: 0.5, ease: "none" });
+          gsap.to(img, { rotation: -30, duration: 0.5, ease: "none" });
           shoe.style.overflow = "visible";
         } else {
           // inactive shoes — collapse
@@ -207,17 +207,19 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
               }}
               onClick={() => handleClick(index)}
             >
-              <img
-                src={shoe.img}
-                alt={shoe.name}
-                className={styles.shoeImage}
-                onMouseEnter={(e) =>
-                  gsap.to(e.currentTarget, { y: -20, duration: 0.5 })
-                }
-                onMouseLeave={(e) =>
-                  gsap.to(e.currentTarget, { y: 0, duration: 0.5 })
-                }
-              />
+              <div className={styles.shoeImageWrapper}>
+                <img
+                  src={shoe.img}
+                  alt={shoe.name}
+                  className={styles.shoeImage}
+                  onMouseEnter={(e) =>
+                    gsap.to(e.currentTarget, { y: -20, duration: 0.5 })
+                  }
+                  onMouseLeave={(e) =>
+                    gsap.to(e.currentTarget, { y: 0, duration: 0.5 })
+                  }
+                />
+              </div>
               <h2 className={styles.shoeTitle} data-shoe-title={index}>
                 {shoe.name}
               </h2>
