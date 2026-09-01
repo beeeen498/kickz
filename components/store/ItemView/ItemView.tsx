@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds } from "@react-three/drei";
 import * as THREE from "three";
 import { ShoeType } from "@/types";
+import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ItemView.module.scss";
 
@@ -34,6 +35,7 @@ const ShoeModel = ({ modelPath }: { modelPath: string }) => {
 // ─── Item view component ─────────────────────────────────
 const ItemView = ({ shoe }: { shoe: ShoeType }) => {
   const [selectedSizes, setSelectedSizes] = useState<number[]>([]);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
   const toggleSize = (size: number) => {
     setSelectedSizes((prev) =>
@@ -82,7 +84,16 @@ const ItemView = ({ shoe }: { shoe: ShoeType }) => {
 
         {/* ─── Size selection ──────────────────────── */}
         <div className={styles.sizeSection}>
-          <p className={styles.sizeLabel}>Select Size</p>
+          <div className={styles.sizeLabelRow}>
+            <p className={styles.sizeLabel}>Select Size</p>
+            <button
+              className={styles.sizeGuideBtn}
+              onClick={() => setSizeGuideOpen(true)}
+            >
+              Size Guide
+            </button>
+          </div>
+
           <div className={styles.sizeGrid}>
             {shoe.sizes.map((size) => (
               <button
@@ -99,6 +110,12 @@ const ItemView = ({ shoe }: { shoe: ShoeType }) => {
         {/* ─── Add to cart ─────────────────────────── */}
         <AddToCartBtn shoe={shoe} selectedSizes={selectedSizes} />
       </div>
+
+      {/* ─── Size guide modal ────────────────────── */}
+      <SizeGuide
+        isOpen={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+      />
     </div>
   );
 };

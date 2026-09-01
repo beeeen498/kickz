@@ -1,0 +1,78 @@
+// ─── Dark overlay ────────────────────────────────────────
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+}
+
+// ─── Modal ───────────────────────────────────────────────
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 101;
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  width: 90%;
+  max-width: 380px;
+
+  // ─── Header ────────────────────────────────────────
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .closeBtn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  // ─── Table ─────────────────────────────────────────
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 10px;
+      border-bottom: 2px solid black;
+      text-align: center;
+    }
+
+    td {
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid #eee;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+  }
+}
