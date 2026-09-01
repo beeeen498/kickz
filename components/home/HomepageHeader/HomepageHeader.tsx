@@ -1,6 +1,6 @@
 import { forwardRef, useState, useEffect } from "react";
 import styles from "./HomepageHeader.module.scss";
-import Nav from "../Nav/Nav";
+import Nav from "../../shared/Nav/Nav";
 import CartIcon from "./CartIcon";
 
 const Header = forwardRef<HTMLElement>((_, ref) => {
@@ -29,7 +29,7 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
 
         {/* navigation */}
         <div className={styles.nav}>
-          <Nav scrolled={scrolled}/>
+          <Nav scrolled={scrolled} />
         </div>
 
         {/* icons */}

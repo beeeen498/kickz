@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShoeType } from "@/types/index";
 
-import Header from "@/components/shared/HomepageHeader/HomepageHeader";
+import Header from "@/components/home/HomepageHeader/HomepageHeader";
 import Hero from "@/components/home/Hero/Hero";
 import LogoCarousel from "@/components/home/LogoCarousel/LogoCarousel";
 import FeaturedItems from "@/components/home/FeaturedItems/FeaturedItems";
