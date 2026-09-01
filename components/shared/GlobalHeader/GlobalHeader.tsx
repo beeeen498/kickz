@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import styles from "./GlobalHeader.module.scss";
 import GlobalNav from "./GlobalNav";
 import GlobalCartIcon from "./GlobalCartIcon";
@@ -22,7 +23,9 @@ const GlobalHeader = () => {
     >
       <div className={styles.headerDiv}>
         <div className={styles.logo}>
-          <span className={styles.logoText}>kickz</span>
+          <span className={styles.logoText}>
+            <Link href="/">kickz</Link>
+          </span>
         </div>
 
         <div className={styles.nav}>

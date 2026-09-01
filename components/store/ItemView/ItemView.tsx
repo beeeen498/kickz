@@ -6,7 +6,6 @@ import { useGLTF, OrbitControls, Bounds } from "@react-three/drei";
 import { ShoeType } from "@/types";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
-import ModelLoader from "@/components/shared/ModelLoader/ModelLoader";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ItemView.module.scss";
@@ -53,13 +52,23 @@ const ShoeModel = ({ modelPath }: { modelPath: string }) => {
   const { scene } = useGLTF(modelPath);
 
   useEffect(() => {
+    // Recenter model box
     const box = new THREE.Box3().setFromObject(scene);
     const center = box.getCenter(new THREE.Vector3());
     scene.position.sub(center);
 
+    // Fix mesh materials and lighting response
     scene.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         child.material.side = THREE.DoubleSide;
+
+        // Ensure materials receive and compute light correctly
+        if (child.material) {
+          child.material.needsUpdate = true;
+          // Soften roughness if model materials exported as pitch dark metallics
+          if ("roughness" in child.material) child.material.roughness = 0.6;
+          if ("metalness" in child.material) child.material.metalness = 0.1;
+        }
       }
     });
   }, [scene]);

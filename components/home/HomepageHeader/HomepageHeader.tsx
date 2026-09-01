@@ -1,6 +1,6 @@
 import { forwardRef, useState, useEffect } from "react";
 import styles from "./HomepageHeader.module.scss";
-import Nav from "../../shared/Nav/Nav";
+import Nav from "./Nav";
 import CartIcon from "./CartIcon";
 
 const Header = forwardRef<HTMLElement>((_, ref) => {
@@ -24,7 +24,9 @@ const Header = forwardRef<HTMLElement>((_, ref) => {
       <div className={styles.headerDiv}>
         {/* logo */}
         <div className={styles.logo}>
-          <span className={styles.logoText}>kickz</span>
+          <span className={styles.logoText}>
+            <a href="#hero">kickz</a>
+          </span>
         </div>
 
         {/* navigation */}

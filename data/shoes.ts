@@ -162,4 +162,16 @@ export const shoes: ShoeType[] = [
     price: 320,
     brand: "Asics",
   },
+  {
+    id: "puma-rs-x-xtra-hot",
+    name: "Puma Rs-X Xtra Hot",
+    img: "/assets/images/shoes/puma-rs-x-xtra-hot.png",
+    color: "#dbffc0ff",
+    model: "/assets/3d-models/puma-rs-x-xtra-hot.glb",
+    description:
+      "",
+    sizes: [38, 39, 40, 41, 42, 43, 44, 45],
+    price: 320,
+    brand: "Puma",
+  },
 ];

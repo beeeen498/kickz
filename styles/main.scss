@@ -102,6 +102,11 @@ li {
   list-style: none;
 }
 
+a{
+  text-decoration: none;
+  color: inherit;
+}
+
 // ─── Spinner keyframes for 3D loader ─────────────────────
 @keyframes spin {
   to {
