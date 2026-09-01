@@ -106,9 +106,13 @@
       flex-shrink: 0;
 
       img {
-        width: 90%;
-        height: 90%;
+        width: 80%;
+        height: 80%;
         object-fit: contain;
+      }
+
+      .tiltedImage {
+        transform: scaleX(-1) rotate(42deg) translate(7px, -3);
       }
     }
 

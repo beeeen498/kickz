@@ -75,7 +75,15 @@ const CartDrawer = () => {
                 >
                   {/* ─── Shoe image ──────────────────── */}
                   <div className={styles.itemImage}>
-                    <img src={item.shoe.img} alt={item.shoe.name} />
+                    <img
+                      src={item.shoe.img}
+                      alt={item.shoe.name}
+                      className={
+                        item.shoe.id.startsWith("custom-")
+                          ? ""
+                          : styles.tiltedImage
+                      }
+                    />
                   </div>
 
                   {/* Details */}
