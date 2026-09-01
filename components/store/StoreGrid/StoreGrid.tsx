@@ -1,12 +1,21 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { shoes } from "@/data/shoes";
 import { LuSlidersHorizontal } from "react-icons/lu";
 import ShoeCard from "@/components/shared/ShoeCard/ShoeCard";
+import ShoeCardSkeleton from "@/components/shared/ShoeCard/ShoeCardSkeleton";
 import styles from "./StoreGrid.module.scss";
 
 const StoreGrid = () => {
+  const [loading, setLoading] = useState(true);
+
+  // ─── Brief loading state for initial render ──────────
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(timer);
+  }, []);
+
   // ─── Get all unique brands from data ───────────────
   const brands = useMemo(
     () => [...new Set(shoes.map((s) => s.brand))].sort(),
@@ -100,7 +109,11 @@ const StoreGrid = () => {
 
         {/* ─── Shoe grid ───────────────────────────── */}
         <div className={styles.grid}>
-          {filteredShoes.length > 0 ? (
+          {loading ? (
+            Array.from({ length: 6 }).map((_, i) => (
+              <ShoeCardSkeleton key={i} />
+            ))
+          ) : filteredShoes.length > 0 ? (
             filteredShoes.map((shoe) => <ShoeCard key={shoe.id} shoe={shoe} />)
           ) : (
             <p className={styles.noResults}>No shoes match your filters.</p>

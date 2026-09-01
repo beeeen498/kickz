@@ -18,6 +18,43 @@ const CameraLight = () => {
   );
 };
 
+// ─── 3D loading spinner (inside Canvas) ──────────────────
+const ModelLoaderR3F = () => {
+  return (
+    <Html center>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "16px",
+        }}
+      >
+        <div
+          style={{
+            width: "40px",
+            height: "40px",
+            border: "3px solid rgba(255,255,255,0.2)",
+            borderTopColor: "white",
+            borderRadius: "50%",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+        <p
+          style={{
+            fontSize: "14px",
+            fontWeight: 600,
+            color: "rgba(255,255,255,0.6)",
+            margin: 0,
+          }}
+        >
+          Loading model...
+        </p>
+      </div>
+    </Html>
+  );
+};
+
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
@@ -79,7 +116,7 @@ const Shoe = ({ shoe }: { shoe: ShoeType }) => {
   return (
     <div className={styles.shoeCanvas} style={{ backgroundColor: shoe.color }}>
       <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
-        <Suspense fallback={null}>
+        <Suspense fallback={<ModelLoaderR3F />}>
           <ShoeModel modelPath={shoe.model} />
 
           {/* drag hint — fades out when user starts rotating */}

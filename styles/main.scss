@@ -101,3 +101,10 @@ ul,
 li {
   list-style: none;
 }
+
+// ─── Spinner keyframes for 3D loader ─────────────────────
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

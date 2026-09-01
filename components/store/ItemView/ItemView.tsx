@@ -3,11 +3,50 @@
 import { useState, Suspense, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds } from "@react-three/drei";
-import * as THREE from "three";
 import { ShoeType } from "@/types";
+import { Html } from "@react-three/drei";
+import * as THREE from "three";
+import ModelLoader from "@/components/shared/ModelLoader/ModelLoader";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
 import styles from "./ItemView.module.scss";
+
+// ─── 3D loading spinner (inside Canvas) ──────────────────
+const ModelLoaderR3F = () => {
+  return (
+    <Html center>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "16px",
+        }}
+      >
+        <div
+          style={{
+            width: "40px",
+            height: "40px",
+            border: "3px solid rgba(0,0,0,0.1)",
+            borderTopColor: "black",
+            borderRadius: "50%",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+        <p
+          style={{
+            fontSize: "14px",
+            fontWeight: 600,
+            color: "rgba(0,0,0,0.5)",
+            margin: 0,
+          }}
+        >
+          Loading model...
+        </p>
+      </div>
+    </Html>
+  );
+};
 
 // ─── 3D shoe model ───────────────────────────────────────
 const ShoeModel = ({ modelPath }: { modelPath: string }) => {
@@ -49,23 +88,23 @@ const ItemView = ({ shoe }: { shoe: ShoeType }) => {
       <div className={styles.viewer} style={{ backgroundColor: shoe.color }}>
         {shoe.model ? (
           <Canvas camera={{ position: [0, 0, 5], fov: 50 }}>
-            <Suspense fallback={null}>
+            <Suspense fallback={<ModelLoaderR3F />}>
               <ShoeModel modelPath={shoe.model} />
-
-              {/* lighting */}
-              <ambientLight intensity={2} />
-              <directionalLight position={[0, 0, 5]} intensity={2} />
-              <directionalLight position={[5, 5, 5]} intensity={2} />
-              <directionalLight position={[-5, 3, -5]} intensity={1.2} />
-
-              {/* rotate left/right only */}
-              <OrbitControls
-                enablePan={false}
-                enableZoom={false}
-                minPolarAngle={Math.PI / 2}
-                maxPolarAngle={Math.PI / 2}
-              />
             </Suspense>
+
+            {/* lighting */}
+            <ambientLight intensity={2} />
+            <directionalLight position={[0, 0, 5]} intensity={2} />
+            <directionalLight position={[5, 5, 5]} intensity={2} />
+            <directionalLight position={[-5, 3, -5]} intensity={1.2} />
+
+            {/* rotate left/right only */}
+            <OrbitControls
+              enablePan={false}
+              enableZoom={false}
+              minPolarAngle={Math.PI / 2}
+              maxPolarAngle={Math.PI / 2}
+            />
           </Canvas>
         ) : (
           <img

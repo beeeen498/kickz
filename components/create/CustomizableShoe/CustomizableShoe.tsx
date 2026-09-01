@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, Suspense } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import { useGLTF, OrbitControls } from "@react-three/drei";
-import * as THREE from "three";
+import { useGLTF, OrbitControls, Html } from "@react-three/drei";
 import { MeshPart } from "@/data/meshParts";
+import * as THREE from "three";
 
 // ─── Props ───────────────────────────────────────────────
 interface CustomizableShoeProps {
@@ -64,6 +64,43 @@ const CameraAnimator = ({
   });
 
   return null;
+};
+
+// ─── 3D loading spinner (inside Canvas) ──────────────────
+const ModelLoaderR3F = () => {
+  return (
+    <Html center>
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: "16px",
+        }}
+      >
+        <div
+          style={{
+            width: "40px",
+            height: "40px",
+            border: "3px solid rgba(0,0,0,0.1)",
+            borderTopColor: "black",
+            borderRadius: "50%",
+            animation: "spin 0.8s linear infinite",
+          }}
+        />
+        <p
+          style={{
+            fontSize: "14px",
+            fontWeight: 600,
+            color: "rgba(0,0,0,0.5)",
+            margin: 0,
+          }}
+        >
+          Loading model...
+        </p>
+      </div>
+    </Html>
+  );
 };
 
 // ─── 3D shoe model ───────────────────────────────────────
@@ -153,7 +190,7 @@ const CustomizableShoe = (props: CustomizableShoeProps) => {
       camera={{ position: [7, 0, 0], fov: 40 }}
       gl={{ preserveDrawingBuffer: true }}
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<ModelLoaderR3F />}>
         <ShoeModel {...props} />
         <StoreExposer onReady={props.onStoreReady} />
 
