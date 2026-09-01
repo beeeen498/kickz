@@ -12,33 +12,24 @@
   font-weight: 600;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(20px);
   transition:
     opacity 0.3s ease,
     transform 0.3s ease;
-  cursor: pointer;
   user-select: none;
+  touch-action: none;
 
   // ─── Visible state ─────────────────────────────────
   &Visible {
-    opacity: 1;
-    transform: translateY(0);
     pointer-events: all;
-  }
-
-  .message {
-    white-space: nowrap;
   }
 }
 
-// ─── Mobile — centered at bottom ─────────────────────────
+// ─── Mobile — position at bottom center ──────────────────
 @media screen and (max-width: 600px) {
   .toast {
-    right: 50%;
-    transform: translateX(50%) translateY(20px);
-
-    &Visible {
-      transform: translateX(50%) translateY(0);
-    }
+    right: 0;
+    left: 0;
+    margin: 0 auto;
+    width: fit-content;
   }
 }
