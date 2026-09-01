@@ -24,23 +24,39 @@ const useHeroAnimation = (
       });
 
       // slide shoe panels in from the right
-      tl.from(heroRef.current!.querySelectorAll(`.${heroStyles.shoeItem}`), {
-        xPercent: 100,
-        duration: 1,
-        ease: "power3.out",
-        stagger: -0.1,
-      });
+      tl.fromTo(
+        heroRef.current!.querySelectorAll(`.${heroStyles.shoeItem}`),
+        { xPercent: 100, opacity: 0 },
+        {
+          xPercent: 0,
+          opacity: 1,
+          duration: 1,
+          ease: "power3.out",
+          stagger: -0.1,
+        },
+      );
+
+      // make header visible just before animating it
+      tl.set(headerRef.current, { visibility: "visible" });
 
       // header drops in from above
-      tl.from(headerRef.current, {
-        y: -200,
-        opacity: 0,
-        duration: 1.5,
-        ease: "power3.out",
-        onComplete: () => {
-          gsap.set(headerRef.current, { clearProps: "all" });
+      tl.fromTo(
+        headerRef.current,
+        { y: -200, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 1.5,
+          ease: "power3.out",
+          onComplete: () => {
+            if (headerRef.current) {
+              headerRef.current.style.opacity = "";
+              headerRef.current.classList.add("header-loaded");
+            }
+            gsap.set(headerRef.current, { clearProps: "transform" });
+          },
         },
-      });
+      );
 
       // shoe images fly in from opposite sides
       tl.from(
