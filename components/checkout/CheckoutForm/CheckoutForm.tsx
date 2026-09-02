@@ -181,6 +181,11 @@ const CheckoutForm = () => {
           <button className={styles.placeOrderBtn} onClick={handlePlaceOrder}>
             Place Order
           </button>
+
+          {/* ─── Demo notice ───────────────────────────── */}
+          <p className={styles.demoNotice}>
+            This is a demo — no real payments are processed.
+          </p>
         </section>
       )}
     </div>
