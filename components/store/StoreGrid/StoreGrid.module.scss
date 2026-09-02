@@ -124,7 +124,6 @@
     flex: 1;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(auto-fill, 300px);
     gap: 20px;
   }
 
@@ -135,6 +134,42 @@
     font-size: 16px;
     color: #999;
     padding: 60px 0;
+  }
+
+  // ─── Pagination ─────────────────────────────────────
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 48px;
+
+    .pageBtn {
+      padding: 10px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      background: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover:not(:disabled) {
+        border-color: black;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      // ─── Active page ──────────────────────────────
+      &.active {
+        background: black;
+        color: white;
+        border-color: black;
+      }
+    }
   }
 }
 
