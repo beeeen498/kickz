@@ -145,7 +145,7 @@ const CartDrawer = () => {
             <div className={styles.footer}>
               {/* ─── Total row ────────────────────────── */}
               <div className={styles.totalRow}>
-                <span className={styles.totalLabel}>Total</span>
+                <span className={styles.totaldLabel}>Total</span>
                 <span className={styles.totalPrice}>${total}</span>
               </div>
 

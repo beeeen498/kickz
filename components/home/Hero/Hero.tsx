@@ -127,6 +127,9 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
     };
 
     const handleClick = (index: number) => {
+      // disable expand on tablet and smaller
+      if (window.innerWidth <= 800) return;
+
       if (isAnimating.current) return;
 
       if (activeIndex === index) {
@@ -212,12 +215,14 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
                   src={shoe.img}
                   alt={shoe.name}
                   className={styles.shoeImage}
-                  onMouseEnter={(e) =>
-                    gsap.to(e.currentTarget, { y: -20, duration: 0.5 })
-                  }
-                  onMouseLeave={(e) =>
-                    gsap.to(e.currentTarget, { y: 0, duration: 0.5 })
-                  }
+                  onMouseEnter={(e) => {
+                    if (window.innerWidth <= 800) return;
+                    gsap.to(e.currentTarget, { y: -20, duration: 0.5 });
+                  }}
+                  onMouseLeave={(e) => {
+                    if (window.innerWidth <= 800) return;
+                    gsap.to(e.currentTarget, { y: 0, duration: 0.5 });
+                  }}
                 />
               </div>
               <h2 className={styles.shoeTitle} data-shoe-title={index}>
