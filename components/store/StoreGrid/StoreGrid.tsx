@@ -69,7 +69,7 @@ const StoreGrid = () => {
   const goToPage = (page: number) => {
     setCurrentPage(page);
   };
-  
+
   useEffect(() => {
     if (!loading) {
       window.scrollTo({ top: 0, behavior: "smooth" });

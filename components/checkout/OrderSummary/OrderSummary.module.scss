@@ -1,0 +1,112 @@
+// ─── Summary wrapper ────────────────────────────────────
+.summary {
+  width: 360px;
+  flex-shrink: 0;
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 28px 24px;
+}
+
+// ─── Heading ────────────────────────────────────────────
+.heading {
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+// ─── Items list ─────────────────────────────────────────
+.itemsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+// ─── Single item row ────────────────────────────────────
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+// ─── Shoe image ─────────────────────────────────────────
+.itemImage {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+  }
+
+  .tilted {
+    transform: scaleX(-1) rotate(42deg) translate(7px, -3px);
+  }
+}
+
+// ─── Item name + meta ───────────────────────────────────
+.itemInfo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemName {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.itemMeta {
+  font-size: 12px;
+  color: #666;
+}
+
+// ─── Item price ─────────────────────────────────────────
+.itemPrice {
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+// ─── Totals section ─────────────────────────────────────
+.totals {
+  border-top: 1px solid #ddd;
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+// ─── Totals row (subtotal, shipping) ────────────────────
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #666;
+}
+
+// ─── Total row (bold, larger) ───────────────────────────
+.totalRow {
+  font-size: 16px;
+  font-weight: 700;
+  color: black;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+}
+
+// ─── Mobile: full width ─────────────────────────────────
+@media screen and (max-width: 768px) {
+  .summary {
+    width: 100%;
+  }
+}

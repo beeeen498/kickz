@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
+import { useRouter } from "next/navigation";
 import useCartStore from "@/store/useCartStore";
 import styles from "./CartDrawer.module.scss";
 
@@ -12,6 +13,8 @@ const CartDrawer = () => {
 
   // ─── "Are you sure?" confirmation for clear cart ────
   const [confirmClear, setConfirmClear] = useState(false);
+
+  const router = useRouter();
 
   // ─── Calculate total price ──────────────────────────
   const total = items.reduce(
@@ -147,7 +150,15 @@ const CartDrawer = () => {
               </div>
 
               {/* ─── Checkout button ─────────────────── */}
-              <button className={styles.checkoutBtn}>Checkout</button>
+              <button
+                className={styles.checkoutBtn}
+                onClick={() => {
+                  closeCart();
+                  router.push("/checkout");
+                }}
+              >
+                Checkout
+              </button>
 
               {/* ─── Clear cart ───────────────────────── */}
               {!confirmClear ? (
