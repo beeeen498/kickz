@@ -31,7 +31,8 @@
       height: 50vh;
       position: sticky;
       top: 0;
-      z-index: 0;
+      z-index: 2;
+      border-bottom: 1px solid black;
     }
 
     .panelWrapper {
@@ -39,6 +40,7 @@
       overflow-y: visible;
       border-left: none;
       border-top: 1px solid #ddd;
+      z-index: 1;
     }
   }
 }
