@@ -27,6 +27,11 @@
     grid-template-rows: repeat(2, 280px);
     gap: 20px;
 
+    // hide cards before GSAP animates them in
+    [data-shoe-card] {
+      opacity: 0;
+    }
+
     // ─── Tall card (moon boot) — spans 2 rows ────────
     .cardTall {
       grid-row: span 2;

@@ -39,13 +39,41 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
       {/* nav links */}
       <ul className={`${styles.navList} ${isOpen ? styles.navListOpen : ""}`}>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
-          <a href="#hero">Home</a>
+          <a
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              const el = document.getElementById("hero");
+              if (el) {
+                el.scrollIntoView({ behavior: "smooth" });
+              } else {
+                window.location.href = "/#hero";
+              }
+            }}
+          >
+            Home
+          </a>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
           <Link href="/store">Shop</Link>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
-          <a href="#featured">New Drops</a>
+          <a
+            href="#featured"
+            onClick={(e) => {
+              e.preventDefault();
+              const el = document.getElementById("featured");
+              if (el) {
+                // already on homepage — just scroll
+                el.scrollIntoView({ behavior: "smooth" });
+              } else {
+                // on another page — navigate, then scroll
+                window.location.href = "/#featured";
+              }
+            }}
+          >
+            New Drops
+          </a>
         </li>
         <li className={styles.navListItem} onClick={() => setIsOpen(false)}>
           <Link href="/create">Create</Link>

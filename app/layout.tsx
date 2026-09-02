@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/styles/main.scss";
+import ScrollToTop from "@/components/shared/ScrollToTop/ScrollToTop";
 import CartDrawer from "@/components/shared/CartDrawer/CartDrawer";
 import Footer from "@/components/shared/Footer/Footer";
 import Toast from "@/components/shared/Toast/Toast";
@@ -21,6 +22,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ScrollToTop />
         {children}
         <Footer />
         <CartDrawer />

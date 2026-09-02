@@ -72,8 +72,8 @@ const ShoeCustomizer = () => {
 
     const savedPos = camera.position.clone();
     const savedTarget = controls?.target?.clone();
-    camera.position.set(5.4, 0, -1);
-    camera.lookAt(-20, 0, 0);
+    camera.position.set(5.5, 0, -2.5);
+    camera.lookAt(-5, 0.1, 0);
     camera.rotation.z = Math.PI / 1.3;
     if (controls) {
       controls.enabled = false;
@@ -81,7 +81,7 @@ const ShoeCustomizer = () => {
     }
 
     const savedFov = camera.fov;
-    camera.fov = 58;
+    camera.fov = 65;
     camera.updateProjectionMatrix();
 
     gl.render(scene, camera);
