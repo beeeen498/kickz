@@ -1,8 +1,7 @@
 .carouselContainer {
   width: 100%;
   overflow: hidden;
-  background-color: white;
-  border-bottom: 1px solid black;
+  background-color: black;
 
   .carouselTrack {
     display: flex;
@@ -19,9 +18,8 @@
 
     .logoImg {
       height: 70px;
-      // width: auto;
       object-fit: contain;
-      filter: brightness(0);
+      filter: brightness(0) invert(1);
     }
   }
 }
