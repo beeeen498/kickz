@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Scripts
+
+- `scripts/compress-models.sh model.glb [more.glb ...]`: compresses 3D models in place (WebP textures, then meshopt). Keeps the original if the result is not smaller. Why: [docs/decisions/0001](docs/decisions/0001-meshopt-for-3d-models.md)
+
+## Docs
+
+- [docs/DEVLOG.md](docs/DEVLOG.md): what changed, session by session
+- [docs/DEBUG.md](docs/DEBUG.md): solved bugs and lessons
+- [docs/decisions/](docs/decisions/): decision records (ADRs)
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
