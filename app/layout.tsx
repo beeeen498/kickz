@@ -9,9 +9,6 @@ import BackToTop from "@/components/shared/BackToTop/BackToTop";
 export const metadata: Metadata = {
   title: "Kickz",
   description: "Shoes store",
-  icons: {
-    icon: "/images/icon.ico",
-  },
 };
 
 export default function RootLayout({
