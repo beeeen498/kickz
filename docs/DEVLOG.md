@@ -7,7 +7,7 @@ What was done, session by session. Newest at the top.
 - Built:
   - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values) and `storeQueryString` (values → URL, defaults left out), ready for Vitest (#19)
   - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page)
-  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, the slider adds no history entries (33 tests)
+  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, the slider adds no history entries (32 tests)
 - Learned:
   - `router.push` adds a Back step, `router.replace` doesn't: discrete choices push, continuous ones (a slider) replace
   - Updating the URL is an async navigation: a controlled input reading the URL flickers back until it finishes; React 19 `useOptimistic` shows the new value meanwhile
