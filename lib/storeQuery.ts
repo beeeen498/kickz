@@ -1,4 +1,4 @@
-// The store's page and filters, kept in the URL (#27), e.g.
+// The store's page and filters, kept in the URL (#27, ADR 0002), e.g.
 // /store?brand=Nike&brand=Puma&max=150&page=2
 // Values from the URL are outside input: anything unknown or out of range
 // falls back to the default (no brand filter, highest price, page 1).
@@ -39,18 +39,62 @@ export function parseStoreQuery(
       ? max
       : limits.maxPrice;
 
-  // the upper limit depends on how many shoes the filters leave: the store checks it
+  // the upper limit depends on how many shoes the filters leave: see storePage
   const page = wholeNumber(params.get("page"));
 
   return { brands, maxPrice, page: page !== null && page >= 1 ? page : 1 };
 }
 
-/** The query string for a store state, without default values ("" when all are default). */
+/**
+ * The query string for a store state, without default values ("" when all are
+ * default). Brands are sorted, so the same filters always give the same URL.
+ */
 export function storeQueryString(query: StoreQuery, limits: StoreLimits) {
   const params = new URLSearchParams();
-  for (const brand of query.brands) params.append("brand", brand);
+  for (const brand of [...query.brands].sort()) params.append("brand", brand);
   if (query.maxPrice !== limits.maxPrice)
     params.set("max", String(query.maxPrice));
   if (query.page !== 1) params.set("page", String(query.page));
   return params.toString();
+}
+
+/** What the filters and pages work on: anything with a brand and a price. */
+interface Filterable {
+  brand: string;
+  price: number;
+}
+
+export const SHOES_PER_PAGE = 12;
+
+/** The brands and price range a URL is checked against. */
+export function storeLimits(items: readonly Filterable[]): StoreLimits {
+  const prices = items.map((item) => item.price);
+  return {
+    brands: [...new Set(items.map((item) => item.brand))].sort(),
+    minPrice: Math.min(...prices),
+    maxPrice: Math.max(...prices),
+  };
+}
+
+/**
+ * The items one store page shows. A page past the end (an old link, or fewer
+ * items after filtering) shows page 1.
+ */
+export function storePage<T extends Filterable>(
+  items: readonly T[],
+  query: StoreQuery,
+  perPage = SHOES_PER_PAGE,
+) {
+  const matching = items.filter(
+    (item) =>
+      (query.brands.length === 0 || query.brands.includes(item.brand)) &&
+      item.price <= query.maxPrice,
+  );
+  const totalPages = Math.ceil(matching.length / perPage);
+  const page = query.page <= totalPages ? query.page : 1;
+  return {
+    items: matching.slice((page - 1) * perPage, page * perPage),
+    page,
+    totalPages,
+  };
 }

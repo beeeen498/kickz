@@ -5,13 +5,15 @@ import {
   useEffect,
   useMemo,
   useOptimistic,
+  useRef,
   useState,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   parseStoreQuery,
+  storeLimits,
+  storePage,
   storeQueryString,
-  type StoreLimits,
   type StoreQuery,
 } from "@/lib/storeQuery";
 import { shoes } from "@/data/shoes";
@@ -20,16 +22,34 @@ import ShoeCard from "@/components/shared/ShoeCard/ShoeCard";
 import ShoeCardSkeleton from "@/components/shared/ShoeCard/ShoeCardSkeleton";
 import styles from "./StoreGrid.module.scss";
 
-const SHOES_PER_PAGE = 12;
-
 // checked against the shop's data, so a URL can only ask for what exists
-const brands = [...new Set(shoes.map((s) => s.brand))].sort();
-const prices = shoes.map((s) => s.price);
-const LIMITS: StoreLimits = {
-  brands,
-  minPrice: Math.min(...prices),
-  maxPrice: Math.max(...prices),
-};
+const LIMITS = storeLimits(shoes);
+
+const StoreTitle = () => (
+  <div>
+    <h1 className={styles.title}>All Shoes</h1>
+    <p className={styles.subtitle}>Browse the full collection.</p>
+  </div>
+);
+
+const SkeletonCards = () =>
+  Array.from({ length: 6 }).map((_, i) => <ShoeCardSkeleton key={i} />);
+
+/** Shown until the store can read the URL (the page's Suspense fallback). */
+export const StoreGridSkeleton = () => (
+  <section className={styles.storeSection}>
+    <div className={styles.header}>
+      <div className={styles.headerTop}>
+        <StoreTitle />
+      </div>
+    </div>
+    <div className={styles.content}>
+      <div className={styles.grid}>
+        <SkeletonCards />
+      </div>
+    </div>
+  </section>
+);
 
 const StoreGrid = () => {
   const [loading, setLoading] = useState(true);
@@ -55,14 +75,16 @@ const StoreGrid = () => {
   // and the price slider would jump back while dragging
   const [query, showQuery] = useOptimistic(urlQuery);
   const { brands: selectedBrands, maxPrice: priceRange } = query;
-  const { minPrice, maxPrice } = LIMITS;
+  const { brands, minPrice, maxPrice } = LIMITS;
 
-  // push: Back undoes it; replace: no history entry (the price slider would
-  // add one per pixel dragged)
-  const update = (
-    changes: Partial<StoreQuery>,
-    history: "push" | "replace",
-  ) => {
+  const {
+    items: paginatedShoes,
+    page: currentPage,
+    totalPages,
+  } = storePage(shoes, query);
+
+  // "push" adds a Back step; "replace" changes the URL without one
+  const update = (changes: Partial<StoreQuery>, mode: "push" | "replace") => {
     const next = { ...query, ...changes };
     // scroll to top only when the page really changes
     if (next.page !== currentPage)
@@ -70,7 +92,7 @@ const StoreGrid = () => {
     const queryString = storeQueryString(next, LIMITS);
     startTransition(() => {
       showQuery(next);
-      router[history](queryString ? `${pathname}?${queryString}` : pathname, {
+      router[mode](queryString ? `${pathname}?${queryString}` : pathname, {
         scroll: false,
       });
     });
@@ -87,38 +109,24 @@ const StoreGrid = () => {
   };
 
   // ─── Price filter (back to page 1) ─────────────────
-  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    update({ maxPrice: Number(e.target.value), page: 1 }, "replace");
+  // one Back step per drag (or key press): the first change of a drag pushes,
+  // the rest replace, so Back undoes the whole drag, not one pixel
+  const sliderStartsNewStep = useRef(false);
+  const startSliderStep = () => {
+    sliderStartsNewStep.current = true;
   };
-
-  // ─── Filtered shoes ────────────────────────────────
-  const filteredShoes = useMemo(() => {
-    return shoes.filter((shoe) => {
-      const matchesBrand =
-        selectedBrands.length === 0 || selectedBrands.includes(shoe.brand);
-      const matchesPrice = shoe.price <= priceRange;
-      return matchesBrand && matchesPrice;
-    });
-  }, [selectedBrands, priceRange]);
-
-  // ─── Pagination ────────────────────────────────────
-  const totalPages = Math.ceil(filteredShoes.length / SHOES_PER_PAGE);
-  // a page past the end (old link, fewer shoes after filtering) shows page 1
-  const currentPage = query.page <= totalPages ? query.page : 1;
-  const paginatedShoes = filteredShoes.slice(
-    (currentPage - 1) * SHOES_PER_PAGE,
-    currentPage * SHOES_PER_PAGE,
-  );
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const mode = sliderStartsNewStep.current ? "push" : "replace";
+    sliderStartsNewStep.current = false;
+    update({ maxPrice: Number(e.target.value), page: 1 }, mode);
+  };
 
   return (
     <section className={styles.storeSection}>
       {/* ─── Header ──────────────────────────────── */}
       <div className={styles.header}>
         <div className={styles.headerTop}>
-          <div>
-            <h1 className={styles.title}>All Shoes</h1>
-            <p className={styles.subtitle}>Browse the full collection.</p>
-          </div>
+          <StoreTitle />
           <button
             className={styles.filterToggle}
             onClick={() => setFiltersOpen((prev) => !prev)}
@@ -158,6 +166,8 @@ const StoreGrid = () => {
                 min={minPrice}
                 max={maxPrice}
                 value={priceRange}
+                onPointerDown={startSliderStep}
+                onKeyDown={startSliderStep}
                 onChange={handlePriceChange}
                 className={styles.priceSlider}
               />
@@ -172,9 +182,7 @@ const StoreGrid = () => {
         {/* ─── Shoe grid ───────────────────────────── */}
         <div className={styles.grid}>
           {loading ? (
-            Array.from({ length: 6 }).map((_, i) => (
-              <ShoeCardSkeleton key={i} />
-            ))
+            <SkeletonCards />
           ) : paginatedShoes.length > 0 ? (
             paginatedShoes.map((shoe) => <ShoeCard key={shoe.id} shoe={shoe} />)
           ) : (

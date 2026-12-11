@@ -2,7 +2,9 @@
 
 import { Suspense, useEffect } from "react";
 import GlobalHeader from "@/components/shared/GlobalHeader/GlobalHeader";
-import StoreGrid from "@/components/store/StoreGrid/StoreGrid";
+import StoreGrid, {
+  StoreGridSkeleton,
+} from "@/components/store/StoreGrid/StoreGrid";
 
 const Page = () => {
   useEffect(() => {
@@ -14,7 +16,7 @@ const Page = () => {
       <GlobalHeader />
       {/* StoreGrid reads the URL (useSearchParams): Next requires a Suspense
           boundary around it on a static page, or the build fails */}
-      <Suspense>
+      <Suspense fallback={<StoreGridSkeleton />}>
         <StoreGrid />
       </Suspense>
     </>

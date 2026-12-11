@@ -5,15 +5,15 @@ What was done, session by session. Newest at the top.
 ## 2026-12-11 — Store page and filters in the URL (#27)
 
 - Built:
-  - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values) and `storeQueryString` (values → URL, defaults left out), ready for Vitest (#19)
-  - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page)
-  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, the slider adds no history entries (32 tests)
+  - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values), `storeQueryString` (values → URL, defaults left out, brands sorted), `storeLimits` and `storePage` (filtering and paging), ready for Vitest (#19); decision in `docs/decisions/0002-store-state-in-the-url.md`
+  - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page) with a skeleton fallback, so the first HTML isn't empty
+  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, one slider drag is one Back step, the first HTML shows the store (33 tests)
 - Learned:
-  - `router.push` adds a Back step, `router.replace` doesn't: discrete choices push, continuous ones (a slider) replace
+  - `router.push` adds a Back step, `router.replace` doesn't: discrete choices push; a slider pushes on the first change of a drag and replaces the rest, so Back undoes one whole drag
   - Updating the URL is an async navigation: a controlled input reading the URL flickers back until it finishes; React 19 `useOptimistic` shows the new value meanwhile
   - `useSearchParams` on a static page needs a `<Suspense>` boundary, or the production build fails (dev hides it)
 - Problems: [Back returned to page 1](DEBUG.md#2026-12-11--back-from-a-product-always-returned-to-store-page-1-27-pr-38)
-- Next: review, Ben's preview test, merge; the price slider has no accessible name (#9/#10)
+- Next: Ben's preview test, merge; the price slider has no accessible name (#9/#10); Back loses the list's scroll position (#39)
 
 ## 2026-12-11 — ESLint and Prettier, lint errors to 0 (#18)
 

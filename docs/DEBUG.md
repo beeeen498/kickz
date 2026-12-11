@@ -7,8 +7,8 @@ Solved bugs and what they taught me. Newest at the top.
 - Symptom: on `/store` page 2, open a product, press Back: the store showed page 1 again (reported by Ben while testing PR #30). Reload or a shared link also lost the filters
 - Error: no error; the e2e test found page 1 active after Back
 - Cause: the page number and filters lived only in React state; Back loads `/store` again, the component starts fresh, and the state starts at its defaults
-- Fix: page and filters in the URL (`/store?brand=Nike&max=150&page=2`), parsed and checked by `lib/storeQuery.ts`; brand and page changes `router.push` (Back undoes them), the price slider `router.replace`; `useOptimistic` shows changes at once while the URL updates ([PR #38](https://github.com/beeeen498/kickz/pull/38))
-- Also found by the tests: with state read from the URL, a clicked checkbox unticked for a moment (the URL updates a moment after the click) → `useOptimistic`; with `push` for the slider, one drag added 19 Back steps → `replace`
+- Fix: page and filters in the URL (`/store?brand=Nike&max=150&page=2`), parsed and checked by `lib/storeQuery.ts`; brand and page changes `router.push` (Back undoes them), the price slider pushes once per drag and replaces after that; `useOptimistic` shows changes at once while the URL updates; decision in [ADR 0002](decisions/0002-store-state-in-the-url.md) ([PR #38](https://github.com/beeeen498/kickz/pull/38))
+- Also found by the tests: with state read from the URL, a clicked checkbox unticked for a moment (the URL updates a moment after the click) → `useOptimistic`; with `push` for the slider, one drag added 19 Back steps, and with only `replace` (found in review) Back could not undo a price change and skipped page 2 → one Back step per drag
 - Lesson: state the visitor expects to survive Back, reload or sharing belongs in the URL, not in component state. And a URL is outside input: check every value against what exists
 
 ## 2026-12-11 — Internal links reloaded the whole app (#18, PR #36)
