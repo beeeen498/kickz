@@ -2,6 +2,22 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-11 — ESLint and Prettier, lint errors to 0 (#18)
+
+- Built:
+  - ESLint 10 with Next 16's flat config (`eslint.config.mjs`: core-web-vitals + typescript + eslint-config-prettier), Prettier 3; scripts `lint`, `typecheck`, `format`, `format:check` (README "Scripts")
+  - Lint 20 errors / 18 warnings → 0 errors / 6 warnings (the 6: `<img>` → `next/image`, left for #16)
+  - Real fixes: internal links switch pages without a full reload, footer "New Drops" works outside the home page, Create page component no longer remounted every render, store page change scrolls to top without an effect
+  - Cleanups: unused code (one left from #32), real types instead of `any`, derived state instead of setState in effects, `hooks/useIsClient.ts`, camera/controls from the `useFrame` state
+  - e2e: navigation (no reloads, footer, mobile menu), cart "Are you sure?", store pagination, Create page cart picture (27 tests)
+  - Prettier formatting in its own commit, so the real changes stay readable
+- Learned:
+  - Next 16 removed `next lint`: run the ESLint CLI with a flat config
+  - The React Compiler hook rules are strict: most errors were extra renders, not crashes; for each one decide "bug, better pattern, or justified exception" (one `eslint-disable` with its reason: loading localStorage after hydration)
+  - A test for a behaviour that already works must still be able to fail: break the code on purpose once and watch it go red
+- Problems: [footer "New Drops" did nothing](DEBUG.md#2026-12-11--footer-new-drops-link-did-nothing-outside-the-home-page-18-pr-36); found on the way: #37 (hero shoe may close on phone address-bar resize)
+- Next: review, preview test, merge; then #21 (CI runs lint, typecheck and tests)
+
 ## 2026-12-11 — Viewers stop changing the shared 3D models (#32)
 
 - Built:

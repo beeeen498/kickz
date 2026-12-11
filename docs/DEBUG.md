@@ -2,6 +2,14 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Footer "New Drops" link did nothing outside the home page (#18, PR #36)
+
+- Symptom: on the store, product, Create or checkout page, clicking "New Drops" in the footer did nothing
+- Error: no error; the new e2e test stayed on `/store#featured` instead of going to `/#featured`
+- Cause: the footer link was `<a href="#featured">`, which means "the #featured section **of this page**"; only the home page has one. Lint could not flag it (it looks like an in-page link). Found while writing tests for lint's `no-html-link-for-pages` errors: the header's "New Drops" and home "View All" used plain `<a>`, so they fully reloaded the app (animations, 3D models, state)
+- Fix: `<Link href="/#featured">` (and `next/link` for the other plain links); e2e `navigation.spec.ts` marks the page and checks the mark survives each click ([PR #36](https://github.com/beeeen498/kickz/pull/36))
+- Lesson: a link's target depends on the page it's on; test links from every page they appear on, not only the home page. Lint finds some bugs; writing the test for a lint error found a worse one next to it
+
 ## 2026-12-11 — Hero shoe looks paler after visiting its product page (#32, PR #34)
 
 - Symptom: after opening a product page, the same shoe in the home hero looked different (Hawaii: paler, less metallic) than for a visitor who went straight to the hero
