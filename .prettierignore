@@ -1,0 +1,9 @@
+# generated or downloaded files
+.next
+out
+build
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+public
