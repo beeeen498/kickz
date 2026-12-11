@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, Suspense } from "react";
+import { useMemo, useState, Suspense } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { useGLTF, OrbitControls, Bounds, Html } from "@react-three/drei";
+import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { ShoeType } from "@/types/index";
 import styles from "./Shoe.module.scss";
@@ -55,30 +55,41 @@ const ModelLoaderR3F = () => {
   );
 };
 
+const withDoubleSide = (material: THREE.Material) => {
+  const copy = material.clone();
+  copy.side = THREE.DoubleSide;
+  return copy;
+};
+
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
-  // center the model
-  useEffect(() => {
-    const box = new THREE.Box3().setFromObject(scene);
-    const center = box.getCenter(new THREE.Vector3());
-    scene.position.sub(center);
-
-    // fix flipped normals from negative scale
-    scene.traverse((child) => {
+  // useGLTF shares one cached scene per file with every viewer: work on a copy,
+  // so this viewer never moves or restyles the shared one (#31)
+  const model = useMemo(() => {
+    const copy = scene.clone(true);
+    copy.traverse((child) => {
       if (child instanceof THREE.Mesh) {
-        child.material.side = THREE.DoubleSide;
+        // the negative scale below turns faces inside out: draw both sides
+        child.material = Array.isArray(child.material)
+          ? child.material.map((m) => withDoubleSide(m))
+          : withDoubleSide(child.material);
       }
     });
+    return copy;
   }, [scene]);
 
+  // <Center> centers the model (after rotation and scale) before <Bounds> fits
+  // the camera to it; centering in a useEffect ran too late on first open (#31)
   return (
     <Bounds fit clip observe maxDuration={0}>
-      <primitive
-        rotation={[0, -Math.PI / -1, -0.45]}
-        scale={[-1, 1, 1]}
-        object={scene}
-      />
+      <Center>
+        <primitive
+          rotation={[0, -Math.PI / -1, -0.45]}
+          scale={[-1, 1, 1]}
+          object={model}
+        />
+      </Center>
     </Bounds>
   );
 };

@@ -2,6 +2,13 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Hero 3D shoes framed wrong on first open (#31)
+- Symptom: the first time a hero shoe was opened, its 3D model was zoomed/flipped (Dunk Low) or tilted (Jordan, Hawaii); after closing and reopening it looked right
+- Error: no error message; the Playwright test measured 8–64% of canvas pixels different between first open and reopen
+- Cause: `useGLTF` caches one scene per model file. `Shoe.tsx` centered that cached scene in a `useEffect`, but drei `<Bounds fit>` fits the camera in a `useLayoutEffect`, which runs first. So the first open framed the un-centered model; later opens reused the already-moved cached scene and looked right. Found by testing hypotheses one at a time: preloading changed nothing (not a loading/resize issue); centering before the fit fixed it
+- Fix: each viewer works on a clone of the cached scene (never mutating the shared one) and drei `<Center>` centers it in a layout effect that runs before `<Bounds>` fits (PR for #31)
+- Lesson: never mutate objects a library caches and shares (`useGLTF` scenes); and child layout effects run before parent ones, so "fix it up in useEffect" is too late for anything that measures on mount. Related: #32 (product page mutates the same cached scenes)
+
 ## 2026-12-11 — Missing favicon (#4)
 - Symptom: no icon in the browser tab
 - Error: `GET /images/icon.ico 404 (Not Found)`
