@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import GlobalHeader from "@/components/shared/GlobalHeader/GlobalHeader";
 import StoreGrid from "@/components/store/StoreGrid/StoreGrid";
 
@@ -12,7 +12,11 @@ const Page = () => {
   return (
     <>
       <GlobalHeader />
-      <StoreGrid />
+      {/* StoreGrid reads the URL (useSearchParams): Next requires a Suspense
+          boundary around it on a static page, or the build fails */}
+      <Suspense>
+        <StoreGrid />
+      </Suspense>
     </>
   );
 };
