@@ -2,7 +2,26 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-11 — ESLint and Prettier, lint errors to 0 (#18)
+
+- Built:
+  - ESLint 10 with Next 16's flat config (`eslint.config.mjs`: core-web-vitals + typescript + eslint-config-prettier), Prettier 3; scripts `lint`, `typecheck`, `format`, `format:check` (README "Scripts")
+  - Lint 20 errors / 18 warnings → 0 errors / 6 warnings (the 6: `<img>` → `next/image`, left for #16)
+  - Bug fixes: internal links switch pages without a full reload, footer "New Drops" works outside the home page
+  - Refactors without a visible change: Create page component no longer remounted every render, store page change scrolls to top without an effect, cart "Are you sure?" resets by itself (`key`) whoever closes the drawer
+  - Cleanups: unused code (one left from #32), real types instead of `any`, derived state instead of setState in effects, `hooks/useIsClient.ts`, camera/controls from the `useFrame` state
+  - Review fixes: test window fields typed once (`e2e/helpers/window-globals.d.ts`), Create cart test checks the picture in the cart drawer, a logged error instead of a silent empty screenshot
+  - e2e: navigation (no reloads, footer, mobile menu), cart "Are you sure?", store pagination, Create page cart picture (27 tests)
+  - Prettier formatting in its own commit, so the real changes stay readable
+- Learned:
+  - Next 16 removed `next lint`: run the ESLint CLI with a flat config
+  - The React Compiler hook rules are strict: most errors were extra renders, not crashes; for each one decide "bug, better pattern, or justified exception" (one `eslint-disable` with its reason: loading localStorage after hydration)
+  - A test for a behaviour that already works must still be able to fail: break the code on purpose once and watch it go red
+- Problems: [footer "New Drops" did nothing](DEBUG.md#2026-12-11--footer-new-drops-link-did-nothing-outside-the-home-page-18-pr-36); found on the way: #37 (hero shoe may close on phone address-bar resize)
+- Next: review, preview test, merge; then #21 (CI runs lint, typecheck and tests)
+
 ## 2026-12-11 — Viewers stop changing the shared 3D models (#32)
+
 - Built:
   - `hooks/useModelCopy.ts`: `copyModel` (plain function) + `useModelCopy` hook: a private copy of a cached scene, one new material per mesh, freed on unmount; `doubleSidedCopy` shared by hero and product page
   - `components/home/Shoe/Shoe.tsx`, `components/store/ItemView/ItemView.tsx`, `components/create/CustomizableShoe/CustomizableShoe.tsx` use it; product and Create pages center with `<Center precise={false}>` like the hero
@@ -17,6 +36,7 @@ What was done, session by session. Newest at the top.
 - Next: preview test by Ben and merge; then #7 (checkout card fields) or #29 (Draco decoder from Google's CDN)
 
 ## 2026-12-11 — Fix hero 3D shoes on first open, first e2e test (#31)
+
 - Built:
   - #31: `components/home/Shoe/Shoe.tsx` clones the cached model and centers it with drei `<Center>`, so the first open looks like every later open
   - Playwright set up (start of #20): `playwright.config.ts` (production build, software WebGL), `e2e/hero-model.spec.ts` compares the 3D canvas on first open vs reopen for the 3 hero shoes; `npm run test:e2e`
@@ -30,6 +50,7 @@ What was done, session by session. Newest at the top.
 - Next: #32 (same cache problem on the product page)
 
 ## 2026-12-11 — Security update, cleanup and smaller 3D models (#1–#4)
+
 - Built:
   - #1: updated `next` 16.2.1 → 16.5.1 (pinned exactly) and ran `npm audit fix`: 9 vulnerabilities (2 critical, 5 high) → 0
   - #4: added `app/icon.svg` as the favicon and removed the broken `/images/icon.ico` path; stopped tracking 11 `.DS_Store` files

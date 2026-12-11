@@ -1,18 +1,50 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
 import { useRouter } from "next/navigation";
 import useCartStore from "@/store/useCartStore";
 import styles from "./CartDrawer.module.scss";
 
+// ─── "Clear Cart", with an "Are you sure?" step ──────
+const ClearCart = ({ onClear }: { onClear: () => void }) => {
+  const [confirming, setConfirming] = useState(false);
+
+  if (!confirming) {
+    return (
+      <button className={styles.clearLink} onClick={() => setConfirming(true)}>
+        Clear Cart
+      </button>
+    );
+  }
+  return (
+    <div className={styles.confirmClear}>
+      <p className={styles.confirmText}>Are you sure?</p>
+      <div className={styles.confirmBtns}>
+        <button
+          className={styles.confirmYes}
+          onClick={() => {
+            onClear();
+            setConfirming(false);
+          }}
+        >
+          Yes, clear it
+        </button>
+        <button
+          className={styles.confirmNo}
+          onClick={() => setConfirming(false)}
+        >
+          Never mind
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const CartDrawer = () => {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart } =
     useCartStore();
-
-  // ─── "Are you sure?" confirmation for clear cart ────
-  const [confirmClear, setConfirmClear] = useState(false);
 
   const router = useRouter();
 
@@ -32,11 +64,6 @@ const CartDrawer = () => {
     return () => {
       document.documentElement.style.overflow = "";
     };
-  }, [isOpen]);
-
-  // ─── Reset confirmation when drawer closes ─────────
-  useEffect(() => {
-    if (!isOpen) setConfirmClear(false);
   }, [isOpen]);
 
   return (
@@ -161,35 +188,9 @@ const CartDrawer = () => {
               </button>
 
               {/* ─── Clear cart ───────────────────────── */}
-              {!confirmClear ? (
-                <button
-                  className={styles.clearLink}
-                  onClick={() => setConfirmClear(true)}
-                >
-                  Clear Cart
-                </button>
-              ) : (
-                <div className={styles.confirmClear}>
-                  <p className={styles.confirmText}>Are you sure?</p>
-                  <div className={styles.confirmBtns}>
-                    <button
-                      className={styles.confirmYes}
-                      onClick={() => {
-                        clearCart();
-                        setConfirmClear(false);
-                      }}
-                    >
-                      Yes, clear it
-                    </button>
-                    <button
-                      className={styles.confirmNo}
-                      onClick={() => setConfirmClear(false)}
-                    >
-                      Never mind
-                    </button>
-                  </div>
-                </div>
-              )}
+              {/* new key on open/close: React starts ClearCart fresh, so a
+                  pending "Are you sure?" never survives closing the drawer */}
+              <ClearCart key={isOpen ? "open" : "closed"} onClear={clearCart} />
             </div>
           </>
         )}

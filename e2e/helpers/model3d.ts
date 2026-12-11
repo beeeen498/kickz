@@ -32,7 +32,12 @@ export async function waitForModel(page: Page) {
   await page.waitForFunction(() => {
     const el = document.querySelector("canvas");
     const box = el?.parentElement?.getBoundingClientRect();
-    return !!el && !!box && box.width > 0 && el.getBoundingClientRect().width === box.width;
+    return (
+      !!el &&
+      !!box &&
+      box.width > 0 &&
+      el.getBoundingClientRect().width === box.width
+    );
   });
   return canvas;
 }
@@ -109,7 +114,11 @@ async function differentPixelRatio(page: Page, a: Buffer, b: Buffer) {
       }
       return different / (p1.length / 4);
     },
-    [a.toString("base64"), b.toString("base64"), PIXEL_COLOR_TOLERANCE] as const,
+    [
+      a.toString("base64"),
+      b.toString("base64"),
+      PIXEL_COLOR_TOLERANCE,
+    ] as const,
   );
 }
 
@@ -123,7 +132,10 @@ export async function expectSameImage(
   [labelA, imageA]: [string, Buffer],
   [labelB, imageB]: [string, Buffer],
 ) {
-  for (const [label, image] of [[labelA, imageA], [labelB, imageB]] as const) {
+  for (const [label, image] of [
+    [labelA, imageA],
+    [labelB, imageB],
+  ] as const) {
     const path = testInfo.outputPath(`${label}.png`);
     await writeFile(path, image);
     await testInfo.attach(label, { path, contentType: "image/png" });
@@ -148,12 +160,12 @@ export async function recordCanvasCoverage(page: Page) {
       type: string,
       attributes?: Record<string, unknown>,
     ) {
-      if (type.startsWith("webgl")) attributes = { ...attributes, preserveDrawingBuffer: true };
+      if (type.startsWith("webgl"))
+        attributes = { ...attributes, preserveDrawingBuffer: true };
       return Reflect.apply(getContext, this, [type, attributes]);
     } as typeof getContext;
 
-    const w = window as unknown as { __coverage: number[] };
-    w.__coverage = [];
+    window.__coverage = [];
     const small = document.createElement("canvas"); // downscaled copy: fast to count
     small.width = 80;
     small.height = 80;
@@ -166,7 +178,7 @@ export async function recordCanvasCoverage(page: Page) {
         const px = ctx.getImageData(0, 0, 80, 80).data;
         let covered = 0;
         for (let i = 3; i < px.length; i += 4) if (px[i] > 0) covered++;
-        w.__coverage.push(covered / (80 * 80));
+        window.__coverage.push(covered / (80 * 80));
       }
       requestAnimationFrame(record);
     };
@@ -176,5 +188,5 @@ export async function recordCanvasCoverage(page: Page) {
 
 /** The per-frame canvas coverage recorded so far (see recordCanvasCoverage). */
 export async function canvasCoverage(page: Page) {
-  return page.evaluate(() => (window as unknown as { __coverage: number[] }).__coverage);
+  return page.evaluate(() => window.__coverage);
 }

@@ -37,6 +37,16 @@ Unit tests (Vitest) are coming in #19.
 
 ## Scripts
 
+Before a pull request, all of these must pass:
+
+```bash
+npm run lint           # ESLint (Next.js rules + TypeScript): 0 errors
+npm run typecheck      # TypeScript, no output files
+npm run format:check   # Prettier: is every file formatted?
+npm run test:e2e       # Playwright (see Testing)
+```
+
+- `npm run format`: formats every file with Prettier (default settings; ignored files in `.prettierignore`)
 - `scripts/compress-models.sh model.glb [more.glb ...]`: compresses 3D models in place (WebP textures, then meshopt). Keeps the original if the result is not smaller. Why: [docs/decisions/0001](docs/decisions/0001-meshopt-for-3d-models.md)
 
 ## Docs

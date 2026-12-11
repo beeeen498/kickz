@@ -12,11 +12,8 @@ export interface MeshPart {
 const DEFAULT_COLOR = "#808080";
 
 // ─── Camera position shortcuts ───────────────────────────
-const FRONT = [0, 0, 7] as [number, number, number];
 const BACK = [0, 0, -7] as [number, number, number];
-const TOP = [0, 7, 0] as [number, number, number];
 const BOTTOM = [0, -7, 0] as [number, number, number];
-const LEFT = [-7, 0, 0] as [number, number, number];
 const RIGHT = [7, 0, 0] as [number, number, number];
 const FRONT_TOP = [0, 4, 5.5] as [number, number, number];
 const BACK_TOP = [0, 4, -5.5] as [number, number, number];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useLayoutEffect } from "react";
+import Link from "next/link";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { shoes } from "@/data/shoes";
@@ -16,7 +17,7 @@ const FeaturedItems = () => {
     if (!sectionRef.current) return;
 
     const cards = sectionRef.current.querySelectorAll("[data-shoe-card]");
-    
+
     const ctx = gsap.context(() => {
       cards.forEach((card, i) => {
         gsap.fromTo(
@@ -56,7 +57,7 @@ const FeaturedItems = () => {
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>New Drops</h2>
         <p className={styles.sectionSubtitle}>
-          Fresh kicks just landed — don't sleep on these.
+          Fresh kicks just landed — don&apos;t sleep on these.
         </p>
       </div>
 
@@ -76,9 +77,9 @@ const FeaturedItems = () => {
 
       {/* ─── View All button ───────────────────────────── */}
       <div className={styles.viewAllWrapper}>
-        <a href="/store" className={styles.viewAllBtn}>
+        <Link href="/store" className={styles.viewAllBtn}>
           View All
-        </a>
+        </Link>
       </div>
     </section>
   );

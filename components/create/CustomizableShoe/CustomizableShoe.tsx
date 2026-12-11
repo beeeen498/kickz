@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, Suspense } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useThree, useFrame, type RootState } from "@react-three/fiber";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useGLTF, OrbitControls, Html, Center } from "@react-three/drei";
 import { MeshPart } from "@/data/meshParts";
 import { useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
@@ -12,7 +13,7 @@ interface CustomizableShoeProps {
   meshParts: MeshPart[];
   selectedPart: string | null;
   highlightedPart: string | null;
-  onStoreReady: (store: any) => void;
+  onStoreReady: (store: RootState) => void;
 }
 
 // ─── Camera animator — smoothly moves orbit target to selected mesh ──
@@ -23,12 +24,13 @@ const CameraAnimator = ({
   selectedPart: string | null;
   meshParts: MeshPart[];
 }) => {
-  const { camera, controls } = useThree();
   const cameraGoal = useRef(new THREE.Vector3(7, 0, 0));
   const isAnimating = useRef(false);
   const prevPart = useRef<string | null>(null);
 
-  useFrame(() => {
+  // camera and controls come from the frame state: three.js objects are meant
+  // to be changed every frame (values returned by hooks are not)
+  useFrame(({ camera, controls }) => {
     // part changed to a new selection
     if (selectedPart !== prevPart.current && controls) {
       if (selectedPart) {
@@ -36,13 +38,13 @@ const CameraAnimator = ({
         if (part) {
           cameraGoal.current.set(...part.camera);
           isAnimating.current = true;
-          (controls as any).enabled = false;
+          (controls as OrbitControlsImpl).enabled = false;
         }
       } else {
         // reset — go back to initial position
         cameraGoal.current.set(7, 0, 0);
         isAnimating.current = true;
-        (controls as any).enabled = false;
+        (controls as OrbitControlsImpl).enabled = false;
       }
       prevPart.current = selectedPart;
     }
@@ -56,7 +58,7 @@ const CameraAnimator = ({
       isAnimating.current = false;
 
       if (controls) {
-        const orbitControls = controls as any;
+        const orbitControls = controls as OrbitControlsImpl;
         orbitControls.target.set(0, 0, 0);
         orbitControls.enabled = true;
         orbitControls.update();
@@ -165,16 +167,19 @@ const ShoeModel = ({
   );
 };
 
+// ─── Hands the 3D state to the parent (used for the cart screenshot) ──
+// Defined outside CustomizableShoe: a component defined inside another one is
+// a new component on every render, so React would remount it each time
+const StoreExposer = ({ onReady }: { onReady: (store: RootState) => void }) => {
+  const store = useThree();
+  useEffect(() => {
+    onReady(store);
+  }, [store, onReady]);
+  return null;
+};
+
 // ─── Canvas wrapper ──────────────────────────────────────
 const CustomizableShoe = (props: CustomizableShoeProps) => {
-  const StoreExposer = ({ onReady }: { onReady: (store: any) => void }) => {
-    const store = useThree();
-    useEffect(() => {
-      onReady(store);
-    }, [store, onReady]);
-    return null;
-  };
-
   return (
     <Canvas
       camera={{ position: [7, 0, 0], fov: 40 }}

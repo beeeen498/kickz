@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
-import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
+import { useState, Suspense } from "react";
+import { Canvas } from "@react-three/fiber";
+import {
+  useGLTF,
+  OrbitControls,
+  Bounds,
+  Center,
+  Html,
+} from "@react-three/drei";
 import { ShoeType } from "@/types/index";
 import { doubleSidedCopy, useModelCopy } from "@/hooks/useModelCopy";
 import ShowAfterCameraFit from "@/components/shared/ShowAfterCameraFit/ShowAfterCameraFit";
@@ -11,13 +17,6 @@ import styles from "./Shoe.module.scss";
 interface ShoeModelProps {
   modelPath: string;
 }
-
-const CameraLight = () => {
-  const { camera } = useThree();
-  return (
-    <directionalLight target={camera} position={[0, 0, 0]} intensity={2} />
-  );
-};
 
 // ─── 3D loading spinner (inside Canvas) ──────────────────
 const ModelLoaderR3F = () => {

@@ -2,7 +2,24 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Internal links reloaded the whole app (#18, PR #36)
+
+- Symptom: "New Drops" in the header and mobile menu (on every page but home) and "View All" on the home page made the browser load the site from scratch: a white flash, the hero entrance animation again, 3D models downloaded again
+- Error: lint `@next/next/no-html-link-for-pages` (3) and `no-location-assign-relative-destination` (2); the new e2e test's page mark was gone after the click
+- Cause: plain `<a href="/...">` (and `window.location.href = ...`) is a normal browser navigation; only Next's `<Link>` (or `router.push`) switches pages inside the running app
+- Fix: `next/link` for the three links; the home header's `window.location` fallback could never run (that header is only on the home page) and was removed. e2e `navigation.spec.ts` sets a mark on `window` before each click and checks it survives ([PR #36](https://github.com/beeeen498/kickz/pull/36))
+- Lesson: in Next.js, every internal link is `<Link>`; a plain `<a>` works but quietly restarts the app
+
+## 2026-12-11 — Footer "New Drops" link did nothing outside the home page (#18, PR #36)
+
+- Symptom: on the store, product, Create or checkout page, clicking "New Drops" in the footer did nothing
+- Error: no error; the new e2e test stayed on `/store#featured` instead of going to `/#featured`
+- Cause: the footer link was `<a href="#featured">`, which means "the #featured section **of this page**"; only the home page has one. Lint could not flag it (it looks like an in-page link). Found while writing tests for the [full-reload links](#2026-12-11--internal-links-reloaded-the-whole-app-18-pr-36)
+- Fix: `<Link href="/#featured">`; e2e `navigation.spec.ts` clicks it from the store page ([PR #36](https://github.com/beeeen498/kickz/pull/36))
+- Lesson: a link's target depends on the page it's on; test links from every page they appear on, not only the home page. Lint finds some bugs; writing the test for a lint error found a worse one next to it
+
 ## 2026-12-11 — Hero shoe looks paler after visiting its product page (#32, PR #34)
+
 - Symptom: after opening a product page, the same shoe in the home hero looked different (Hawaii: paler, less metallic) than for a visitor who went straight to the hero
 - Error: no error; the Playwright test measured 10.0% of hero canvas pixels different with vs without visiting the product page first
 - Cause: `useGLTF` caches one scene per model file and every page shares it. The product page (`ItemView`) changed that shared scene's materials (roughness 0.6, metalness 0.1), so every later viewer drew the changed shoe. Only Hawaii showed it: its model is exported fully metallic (metalness 1); Jordan and Dunk Low are already non-metal, so forcing 0.1 barely changes them. The Create page (`CustomizableShoe`) replaced the shared scene's materials too, with no visible effect (colors are reloaded every visit)
@@ -10,6 +27,7 @@ Solved bugs and what they taught me. Newest at the top.
 - Lesson: same as #31: never change objects a library caches and shares. And a test that passes for some inputs isn't automatically too loose: check the data (here, the materials in the model files) before tightening it
 
 ## 2026-12-11 — Product page 3D shoe framed wrong on first visit (#32, PR #34)
+
 - Symptom: the first visit to a product page showed the 3D shoe wrong (Dunk Low: a giant close-up of the side); leaving and coming back showed it right
 - Error: no error; the Playwright test measured 4.6–96% of canvas pixels different between first and second visit
 - Cause: the same bug as the hero in #31. `ItemView` centered the cached scene in a `useEffect`, after drei `<Bounds>` had fitted the camera to the un-centered model; the second visit reused the already-moved cached scene
@@ -19,14 +37,16 @@ Solved bugs and what they taught me. Newest at the top.
 - Also: two test problems on the way, not app bugs: the test compared a 300×150 canvas (browser default, before R3F sized it) after pressing Back → the helper now waits until the canvas fills its box; and 4 software-WebGL browsers at once overloaded the Mac (slowest test 1 → 4 min) → 2 workers
 
 ## 2026-12-11 — Hero 3D shoe twitches while scrolling (#31, PR #33)
+
 - Symptom: after the first #31 fix, the hero shoe twitched (jumped ~20 px for a moment) while scrolling down to it. Ben's screen recording showed one-frame jumps of the shoe and its "Drag to rotate" label
 - Error: no error; a per-frame probe (camera direction in `scene.onAfterRender`) showed the camera aiming at two different points, flipping for one frame on every scroll step (23 times in one scroll)
-- Cause: **introduced by my own fix.** drei `<Center>` measures a *precise* box by default; `<Bounds>` measures a loose box, so Bounds thought the center was at (-0.51, 0.17) while `OrbitControls` aims at (0,0,0). R3F re-measures the canvas on scroll, `observe` makes Bounds re-fit each time, and each re-fit aimed the camera at its own center for one frame before OrbitControls aimed it back. The old code centered with the same loose box as Bounds, so it never had this
+- Cause: **introduced by my own fix.** drei `<Center>` measures a _precise_ box by default; `<Bounds>` measures a loose box, so Bounds thought the center was at (-0.51, 0.17) while `OrbitControls` aims at (0,0,0). R3F re-measures the canvas on scroll, `observe` makes Bounds re-fit each time, and each re-fit aimed the camera at its own center for one frame before OrbitControls aimed it back. The old code centered with the same loose box as Bounds, so it never had this
 - Also found: Bounds moves the camera only on the 2nd frame after a fit, so a new model's first frame was drawn from the default camera (close-up). `ShowAfterCameraFit` hides the model for those frames
 - Fix: `<Center precise={false}>` (same box as Bounds → both agree on (0,0,0)); e2e test tracks the label on every frame while scrolling ([PR #33](https://github.com/beeeen498/kickz/pull/33))
-- Lesson: my first per-frame probe logged camera *position* only and missed a *rotation* change; log what is actually rendered. And when the user still sees the bug, the test doesn't reproduce their symptom: get a recording before changing more code. A test only counts after it has failed on the broken code (the first label test passed on both, because it measured the wrong element)
+- Lesson: my first per-frame probe logged camera _position_ only and missed a _rotation_ change; log what is actually rendered. And when the user still sees the bug, the test doesn't reproduce their symptom: get a recording before changing more code. A test only counts after it has failed on the broken code (the first label test passed on both, because it measured the wrong element)
 
 ## 2026-12-11 — Hero 3D shoes framed wrong on first open (#31)
+
 - Symptom: the first time a hero shoe was opened, its 3D model was zoomed/flipped (Dunk Low) or tilted (Jordan, Hawaii); after closing and reopening it looked right
 - Error: no error message; the Playwright test measured 8–64% of canvas pixels different between first open and reopen
 - Cause: `useGLTF` caches one scene per model file. `Shoe.tsx` centered that cached scene in a `useEffect`, but drei `<Bounds fit>` fits the camera in a `useLayoutEffect`, which runs first. So the first open framed the un-centered model; later opens reused the already-moved cached scene and looked right. Found by testing hypotheses one at a time: preloading changed nothing (not a loading/resize issue); centering before the fit fixed it
@@ -34,6 +54,7 @@ Solved bugs and what they taught me. Newest at the top.
 - Lesson: never mutate objects a library caches and shares (`useGLTF` scenes); and child layout effects run before parent ones, so "fix it up in useEffect" is too late for anything that measures on mount. Related: #32 (product page mutates the same cached scenes)
 
 ## 2026-12-11 — Missing favicon (#4)
+
 - Symptom: no icon in the browser tab
 - Error: `GET /images/icon.ico 404 (Not Found)`
 - Cause: `metadata.icons` in `app/layout.tsx` pointed to a file that was never added to `public/`
@@ -41,6 +62,7 @@ Solved bugs and what they taught me. Newest at the top.
 - Lesson: prefer Next.js file conventions (`app/icon.*`, `app/opengraph-image.*`): the link only exists when the file does, so a typo in a hand-written path can't 404
 
 ## 2026-12-11 — Compressed model came out bigger (#3)
+
 - Symptom: after compressing, `moon-boot.glb` grew from 2.3 MB to 11 MB and `nike-dusty-olive.glb` from 1.6 MB to 3.8 MB; WebP after meshopt also made `puma-rs-x-xtra-hot.glb` grow from 5.0 to 8.8 MB
 - Error: `warn: Decoded EXT_meshopt_compression. Further compression will be lossy.`
 - Cause: those two models were already Draco-compressed; the tool decodes Draco and re-encodes with meshopt, which was less compact for them. Running the WebP step after meshopt decodes the geometry again

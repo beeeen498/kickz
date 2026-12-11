@@ -179,7 +179,7 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
 
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
-    }, [activeIndex]);
+    }, [activeIndex, setActiveIndex]);
 
     return (
       <section

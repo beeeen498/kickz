@@ -45,14 +45,14 @@ const Footer = () => {
         <nav className={styles.navLinks}>
           <Link href="/#hero">Home</Link>
           <Link href="/store">Shop</Link>
-          <a href="#featured">New Drops</a>
+          <Link href="/#featured">New Drops</Link>
           <Link href="/create">Create</Link>
         </nav>
 
         {/* ─── Newsletter ──────────────────────────── */}
         <div className={styles.newsletterBlock}>
           {subscribed ? (
-            <p className={styles.successMessage}>You're in! 🎉</p>
+            <p className={styles.successMessage}>You&apos;re in! 🎉</p>
           ) : (
             <>
               <p className={styles.newsletterTitle}>Stay in the loop</p>
@@ -67,7 +67,10 @@ const Footer = () => {
                     if (error) setError("");
                   }}
                 />
-                <button className={styles.subscribeBtn} onClick={handleSubscribe}>
+                <button
+                  className={styles.subscribeBtn}
+                  onClick={handleSubscribe}
+                >
                   Subscribe
                 </button>
               </div>
@@ -78,13 +81,28 @@ const Footer = () => {
 
         {/* ─── Social icons ────────────────────────── */}
         <div className={styles.socials}>
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <a
+            href="https://instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+          >
             <FaInstagram size={22} />
           </a>
-          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <a
+            href="https://tiktok.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+          >
             <FaTiktok size={22} />
           </a>
-          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <a
+            href="https://x.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X"
+          >
             <FaXTwitter size={22} />
           </a>
         </div>
