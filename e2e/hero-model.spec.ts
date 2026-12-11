@@ -25,12 +25,19 @@ for (const { name } of HERO_SHOES) {
 
     const firstOpen = await openHeroShoeAndCapture(page, name);
     const reopen = await openHeroShoeAndCapture(page, name);
-    await expectSameImage(page, testInfo, ["first-open", firstOpen], ["reopen", reopen]);
+    await expectSameImage(
+      page,
+      testInfo,
+      ["first-open", firstOpen],
+      ["reopen", reopen],
+    );
   });
 }
 
 for (const { name } of HERO_SHOES) {
-  test(`hero ${name}: 3D model does not twitch while scrolling`, async ({ page }) => {
+  test(`hero ${name}: 3D model does not twitch while scrolling`, async ({
+    page,
+  }) => {
     await page.goto("/");
     await waitForHeroReady(page);
     await page.locator("#hero").getByRole("img", { name, exact: true }).click();
@@ -39,7 +46,10 @@ for (const { name } of HERO_SHOES) {
 
     // record, on every animation frame, where the label sits inside the canvas
     await page.evaluate(() => {
-      const w = window as unknown as { __labelOffsets: number[][]; __recording: boolean };
+      const w = window as unknown as {
+        __labelOffsets: number[][];
+        __recording: boolean;
+      };
       w.__labelOffsets = [];
       w.__recording = true;
       const record = () => {
@@ -67,7 +77,10 @@ for (const { name } of HERO_SHOES) {
     await page.waitForTimeout(1_000);
 
     const offsets = await page.evaluate(() => {
-      const w = window as unknown as { __labelOffsets: number[][]; __recording: boolean };
+      const w = window as unknown as {
+        __labelOffsets: number[][];
+        __recording: boolean;
+      };
       w.__recording = false;
       return w.__labelOffsets;
     });
@@ -77,8 +90,9 @@ for (const { name } of HERO_SHOES) {
     const biggestJump = Math.max(
       ...offsets.map(([x, y]) => Math.abs(x - x0) + Math.abs(y - y0)),
     );
-    expect(biggestJump, `label moved up to ${biggestJump.toFixed(1)}px`).toBeLessThanOrEqual(
-      MAX_LABEL_JUMP_PX,
-    );
+    expect(
+      biggestJump,
+      `label moved up to ${biggestJump.toFixed(1)}px`,
+    ).toBeLessThanOrEqual(MAX_LABEL_JUMP_PX);
   });
 }

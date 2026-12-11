@@ -25,7 +25,7 @@ const LogoCarousel = () => {
               width={120}
               height={70}
               className={styles.logoImg}
-              priority={i < 5} 
+              priority={i < 5}
             />
           </div>
         ))}

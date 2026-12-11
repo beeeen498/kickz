@@ -2,9 +2,19 @@
 
 import { useState, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
+import {
+  useGLTF,
+  OrbitControls,
+  Bounds,
+  Center,
+  Html,
+} from "@react-three/drei";
 import { ShoeType } from "@/types";
-import { doubleSidedCopy, useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
+import {
+  doubleSidedCopy,
+  useModelCopy,
+  type MakeMaterial,
+} from "@/hooks/useModelCopy";
 import ShowAfterCameraFit from "@/components/shared/ShowAfterCameraFit/ShowAfterCameraFit";
 import * as THREE from "three";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";

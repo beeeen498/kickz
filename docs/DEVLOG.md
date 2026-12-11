@@ -3,6 +3,7 @@
 What was done, session by session. Newest at the top.
 
 ## 2026-12-11 — Viewers stop changing the shared 3D models (#32)
+
 - Built:
   - `hooks/useModelCopy.ts`: `copyModel` (plain function) + `useModelCopy` hook: a private copy of a cached scene, one new material per mesh, freed on unmount; `doubleSidedCopy` shared by hero and product page
   - `components/home/Shoe/Shoe.tsx`, `components/store/ItemView/ItemView.tsx`, `components/create/CustomizableShoe/CustomizableShoe.tsx` use it; product and Create pages center with `<Center precise={false}>` like the hero
@@ -17,6 +18,7 @@ What was done, session by session. Newest at the top.
 - Next: preview test by Ben and merge; then #7 (checkout card fields) or #29 (Draco decoder from Google's CDN)
 
 ## 2026-12-11 — Fix hero 3D shoes on first open, first e2e test (#31)
+
 - Built:
   - #31: `components/home/Shoe/Shoe.tsx` clones the cached model and centers it with drei `<Center>`, so the first open looks like every later open
   - Playwright set up (start of #20): `playwright.config.ts` (production build, software WebGL), `e2e/hero-model.spec.ts` compares the 3D canvas on first open vs reopen for the 3 hero shoes; `npm run test:e2e`
@@ -30,6 +32,7 @@ What was done, session by session. Newest at the top.
 - Next: #32 (same cache problem on the product page)
 
 ## 2026-12-11 — Security update, cleanup and smaller 3D models (#1–#4)
+
 - Built:
   - #1: updated `next` 16.2.1 → 16.5.1 (pinned exactly) and ran `npm audit fix`: 9 vulnerabilities (2 critical, 5 high) → 0
   - #4: added `app/icon.svg` as the favicon and removed the broken `/images/icon.ico` path; stopped tracking 11 `.DS_Store` files

@@ -32,7 +32,12 @@ export async function waitForModel(page: Page) {
   await page.waitForFunction(() => {
     const el = document.querySelector("canvas");
     const box = el?.parentElement?.getBoundingClientRect();
-    return !!el && !!box && box.width > 0 && el.getBoundingClientRect().width === box.width;
+    return (
+      !!el &&
+      !!box &&
+      box.width > 0 &&
+      el.getBoundingClientRect().width === box.width
+    );
   });
   return canvas;
 }
@@ -109,7 +114,11 @@ async function differentPixelRatio(page: Page, a: Buffer, b: Buffer) {
       }
       return different / (p1.length / 4);
     },
-    [a.toString("base64"), b.toString("base64"), PIXEL_COLOR_TOLERANCE] as const,
+    [
+      a.toString("base64"),
+      b.toString("base64"),
+      PIXEL_COLOR_TOLERANCE,
+    ] as const,
   );
 }
 
@@ -123,7 +132,10 @@ export async function expectSameImage(
   [labelA, imageA]: [string, Buffer],
   [labelB, imageB]: [string, Buffer],
 ) {
-  for (const [label, image] of [[labelA, imageA], [labelB, imageB]] as const) {
+  for (const [label, image] of [
+    [labelA, imageA],
+    [labelB, imageB],
+  ] as const) {
     const path = testInfo.outputPath(`${label}.png`);
     await writeFile(path, image);
     await testInfo.attach(label, { path, contentType: "image/png" });
@@ -148,7 +160,8 @@ export async function recordCanvasCoverage(page: Page) {
       type: string,
       attributes?: Record<string, unknown>,
     ) {
-      if (type.startsWith("webgl")) attributes = { ...attributes, preserveDrawingBuffer: true };
+      if (type.startsWith("webgl"))
+        attributes = { ...attributes, preserveDrawingBuffer: true };
       return Reflect.apply(getContext, this, [type, attributes]);
     } as typeof getContext;
 
@@ -176,5 +189,7 @@ export async function recordCanvasCoverage(page: Page) {
 
 /** The per-frame canvas coverage recorded so far (see recordCanvasCoverage). */
 export async function canvasCoverage(page: Page) {
-  return page.evaluate(() => (window as unknown as { __coverage: number[] }).__coverage);
+  return page.evaluate(
+    () => (window as unknown as { __coverage: number[] }).__coverage,
+  );
 }

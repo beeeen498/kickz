@@ -23,13 +23,19 @@ const MAX_COVERAGE_GROWTH = 1.3;
 const FRAMES_WITH_MODEL = 10;
 
 const headerLink = (page: Page, name: string) =>
-  page.locator("header").getByRole("link", { name, exact: true }).filter({ visible: true });
+  page
+    .locator("header")
+    .getByRole("link", { name, exact: true })
+    .filter({ visible: true });
 
 /** No recorded frame showed the model much bigger than once it settled. */
 async function expectNoCloseUpFlash(page: Page) {
   // software WebGL draws only a few frames per second at first: wait for frames
   await page.waitForFunction(
-    (count) => (window as unknown as { __coverage: number[] }).__coverage.filter((s) => s > 0).length >= count,
+    (count) =>
+      (window as unknown as { __coverage: number[] }).__coverage.filter(
+        (s) => s > 0,
+      ).length >= count,
     FRAMES_WITH_MODEL,
   );
 
@@ -59,7 +65,12 @@ for (const { id } of HERO_SHOES) {
     await leaveAndComeBack(page, `/store/${id}`);
     const secondVisit = await capturePageModel(page);
 
-    await expectSameImage(page, testInfo, ["first-visit", firstVisit], ["second-visit", secondVisit]);
+    await expectSameImage(
+      page,
+      testInfo,
+      ["first-visit", firstVisit],
+      ["second-visit", secondVisit],
+    );
   });
 }
 
@@ -101,13 +112,20 @@ test("create page: 3D model looks the same on first and second visit", async ({
   await leaveAndComeBack(page, "/create");
   const secondVisit = await capturePageModel(page);
 
-  await expectSameImage(page, testInfo, ["first-visit", firstVisit], ["second-visit", secondVisit]);
+  await expectSameImage(
+    page,
+    testInfo,
+    ["first-visit", firstVisit],
+    ["second-visit", secondVisit],
+  );
 });
 
 // While a product page's model appears, the camera is fitted on the 2nd frame:
 // the 1st frame must not show the model from the starting camera (a huge close-up).
 for (const { id } of HERO_SHOES) {
-  test(`product page ${id}: no close-up flash while the 3D model appears`, async ({ page }) => {
+  test(`product page ${id}: no close-up flash while the 3D model appears`, async ({
+    page,
+  }) => {
     await recordCanvasCoverage(page);
     await page.goto(`/store/${id}`);
     await waitForModel(page);
@@ -116,7 +134,9 @@ for (const { id } of HERO_SHOES) {
 }
 
 for (const { name } of HERO_SHOES) {
-  test(`hero ${name}: no close-up flash while the 3D model appears`, async ({ page }) => {
+  test(`hero ${name}: no close-up flash while the 3D model appears`, async ({
+    page,
+  }) => {
     await recordCanvasCoverage(page);
     await page.goto("/");
     await waitForHeroReady(page);

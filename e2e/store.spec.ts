@@ -6,7 +6,10 @@ test("store: going to page 2 scrolls back to the top", async ({ page }) => {
   await page.goto("/store");
   const pageTwo = page.getByRole("button", { name: "2", exact: true });
   await pageTwo.scrollIntoViewIfNeeded();
-  expect(await page.evaluate(() => window.scrollY), "scrolled down to the page buttons").toBeGreaterThan(0);
+  expect(
+    await page.evaluate(() => window.scrollY),
+    "scrolled down to the page buttons",
+  ).toBeGreaterThan(0);
 
   await pageTwo.click();
   await expect(pageTwo).toHaveClass(/active/);

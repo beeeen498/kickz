@@ -67,7 +67,10 @@ const Footer = () => {
                     if (error) setError("");
                   }}
                 />
-                <button className={styles.subscribeBtn} onClick={handleSubscribe}>
+                <button
+                  className={styles.subscribeBtn}
+                  onClick={handleSubscribe}
+                >
                   Subscribe
                 </button>
               </div>
@@ -78,13 +81,28 @@ const Footer = () => {
 
         {/* ─── Social icons ────────────────────────── */}
         <div className={styles.socials}>
-          <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <a
+            href="https://instagram.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+          >
             <FaInstagram size={22} />
           </a>
-          <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+          <a
+            href="https://tiktok.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+          >
             <FaTiktok size={22} />
           </a>
-          <a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X">
+          <a
+            href="https://x.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="X"
+          >
             <FaXTwitter size={22} />
           </a>
         </div>

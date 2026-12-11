@@ -19,22 +19,34 @@ async function expectNoReload(page: Page) {
   expect(survived, "page was not fully reloaded").toBe(true);
 }
 
-test("header 'New Drops' goes to the home page section without a reload", async ({ page }) => {
+test("header 'New Drops' goes to the home page section without a reload", async ({
+  page,
+}) => {
   await page.goto("/store");
   await markPage(page);
-  await page.locator("header").getByRole("link", { name: "New Drops" }).filter({ visible: true }).click();
+  await page
+    .locator("header")
+    .getByRole("link", { name: "New Drops" })
+    .filter({ visible: true })
+    .click();
   await expect(page).toHaveURL(/\/#featured$/);
   await expect(page.locator("#featured")).toBeInViewport();
   await expectNoReload(page);
 });
 
-test("mobile menu 'New Drops' goes to the home page section without a reload", async ({ page }) => {
+test("mobile menu 'New Drops' goes to the home page section without a reload", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/store");
   await markPage(page);
   await page.getByRole("button", { name: "Open menu" }).click();
   // the menu's list (the footer has a "New Drops" link too)
-  await page.getByRole("list").getByRole("link", { name: "New Drops" }).filter({ visible: true }).click();
+  await page
+    .getByRole("list")
+    .getByRole("link", { name: "New Drops" })
+    .filter({ visible: true })
+    .click();
   await expect(page).toHaveURL(/\/#featured$/);
   await expect(page.locator("#featured")).toBeInViewport();
   await expectNoReload(page);
@@ -49,7 +61,9 @@ test("home 'View All' opens the store without a reload", async ({ page }) => {
   await expectNoReload(page);
 });
 
-test("footer 'New Drops' goes to the home page section without a reload", async ({ page }) => {
+test("footer 'New Drops' goes to the home page section without a reload", async ({
+  page,
+}) => {
   await page.goto("/store");
   await markPage(page);
   await page.locator("footer").getByRole("link", { name: "New Drops" }).click();

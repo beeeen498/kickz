@@ -17,7 +17,7 @@ const FeaturedItems = () => {
     if (!sectionRef.current) return;
 
     const cards = sectionRef.current.querySelectorAll("[data-shoe-card]");
-    
+
     const ctx = gsap.context(() => {
       cards.forEach((card, i) => {
         gsap.fromTo(

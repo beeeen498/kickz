@@ -46,7 +46,10 @@ export function copyModel(scene: THREE.Object3D, makeMaterial: MakeMaterial) {
  * A private copy of a shared scene, made once per scene; its materials are
  * freed when the viewer closes (R3F does not dispose <primitive> objects).
  */
-export function useModelCopy(scene: THREE.Object3D, makeMaterial: MakeMaterial) {
+export function useModelCopy(
+  scene: THREE.Object3D,
+  makeMaterial: MakeMaterial,
+) {
   const { model, materials } = useMemo(
     () => copyModel(scene, makeMaterial),
     [scene, makeMaterial],

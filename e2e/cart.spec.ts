@@ -3,7 +3,9 @@ import { test, expect } from "@playwright/test";
 // Cart drawer: "Clear Cart" asks "Are you sure?" first; closing the drawer
 // cancels that question.
 
-test("cart: closing the drawer cancels the 'Are you sure?' question", async ({ page }) => {
+test("cart: closing the drawer cancels the 'Are you sure?' question", async ({
+  page,
+}) => {
   // add a shoe from its product page
   await page.goto("/store/hawaii");
   await page.getByRole("button", { name: "42", exact: true }).click();

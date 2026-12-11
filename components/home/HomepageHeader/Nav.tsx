@@ -44,7 +44,9 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
             onClick={(e) => {
               // this header is only on the home page: scroll smoothly
               e.preventDefault();
-              document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
+              document
+                .getElementById("hero")
+                ?.scrollIntoView({ behavior: "smooth" });
             }}
           >
             Home
@@ -58,7 +60,9 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
             href="#featured"
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
+              document
+                .getElementById("featured")
+                ?.scrollIntoView({ behavior: "smooth" });
             }}
           >
             New Drops
