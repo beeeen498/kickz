@@ -166,16 +166,19 @@ const ShoeModel = ({
   );
 };
 
+// ─── Hands the 3D state to the parent (used for the cart screenshot) ──
+// Defined outside CustomizableShoe: a component defined inside another one is
+// a new component on every render, so React would remount it each time
+const StoreExposer = ({ onReady }: { onReady: (store: RootState) => void }) => {
+  const store = useThree();
+  useEffect(() => {
+    onReady(store);
+  }, [store, onReady]);
+  return null;
+};
+
 // ─── Canvas wrapper ──────────────────────────────────────
 const CustomizableShoe = (props: CustomizableShoeProps) => {
-  const StoreExposer = ({ onReady }: { onReady: (store: RootState) => void }) => {
-    const store = useThree();
-    useEffect(() => {
-      onReady(store);
-    }, [store, onReady]);
-    return null;
-  };
-
   return (
     <Canvas
       camera={{ position: [7, 0, 0], fov: 40 }}
