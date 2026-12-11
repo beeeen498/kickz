@@ -2,6 +2,13 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Hero 3D shoe twitches when it appears (#31, PR #33)
+- Symptom: after the #31 fix, a hero shoe appeared from the wrong camera for a moment, then jumped into place
+- Error: no error; a temporary per-frame probe showed the first visible frame at the default camera (0,0,5), the fitted camera one frame later. Same on `main` (hidden there behind the bigger #31 bug)
+- Cause: drei `<Bounds>` `fit()` only sets a goal; `useFrame` moves the camera on the 2nd frame (START → ACTIVE → apply), even with `maxDuration={0}`. A new model's first frame is slow (shader compile, texture upload), so the wrong frame stays on screen long enough to see
+- Fix: `ShowAfterCameraFit` keeps the model invisible for the first 2 frames; the probe then showed no visible frame with the default camera ([PR #33](https://github.com/beeeen498/kickz/pull/33))
+- Lesson: "no animation" settings can still apply changes a frame late; measure per frame (camera, visibility) instead of judging from screenshots. If a drei update changes Bounds' timing, re-check this
+
 ## 2026-12-11 — Hero 3D shoes framed wrong on first open (#31)
 - Symptom: the first time a hero shoe was opened, its 3D model was zoomed/flipped (Dunk Low) or tilted (Jordan, Hawaii); after closing and reopening it looked right
 - Error: no error message; the Playwright test measured 8–64% of canvas pixels different between first open and reopen

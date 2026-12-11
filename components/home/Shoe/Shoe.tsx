@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, Suspense } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState, Suspense } from "react";
+import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { ShoeType } from "@/types/index";
@@ -55,6 +55,30 @@ const ModelLoaderR3F = () => {
   );
 };
 
+// drei <Bounds> moves the camera on the 2nd frame after fitting (even with
+// maxDuration={0}), so a new model's first frame was drawn from the starting
+// camera: a visible twitch. Keep the model hidden until the camera is in place.
+const FRAMES_UNTIL_CAMERA_FITTED = 2;
+
+const ShowAfterCameraFit = ({ children }: { children: React.ReactNode }) => {
+  const group = useRef<THREE.Group>(null);
+  const frames = useRef(0);
+
+  useFrame(() => {
+    if (!group.current || group.current.visible) return;
+    frames.current += 1;
+    if (frames.current >= FRAMES_UNTIL_CAMERA_FITTED) {
+      group.current.visible = true;
+    }
+  });
+
+  return (
+    <group ref={group} visible={false}>
+      {children}
+    </group>
+  );
+};
+
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
@@ -91,13 +115,15 @@ const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   // the camera to it; centering in a useEffect ran too late on first open (#31)
   return (
     <Bounds fit clip observe maxDuration={0}>
-      <Center>
-        <primitive
-          rotation={[0, -Math.PI / -1, -0.45]}
-          scale={[-1, 1, 1]}
-          object={model}
-        />
-      </Center>
+      <ShowAfterCameraFit>
+        <Center>
+          <primitive
+            rotation={[0, -Math.PI / -1, -0.45]}
+            scale={[-1, 1, 1]}
+            object={model}
+          />
+        </Center>
+      </ShowAfterCameraFit>
     </Bounds>
   );
 };
