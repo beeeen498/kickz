@@ -30,7 +30,7 @@ npm run test:e2e                  # all e2e tests
 npx playwright test -g Jordan     # only tests whose name matches
 ```
 
-- 3D tests render with software WebGL (no GPU needed), so they take ~20–30 s each
+- 3D tests render with software WebGL (no GPU needed): 10 s to 2 min each, 2 at a time (more overloads the CPU); the whole suite takes ~6 min
 - On failure, screenshots and a trace are saved in `test-results/`
 
 Unit tests (Vitest) are coming in #19.

@@ -1,5 +1,11 @@
 import { writeFile } from "node:fs/promises";
 import { expect, type Page, type TestInfo } from "@playwright/test";
+import { shoes } from "@/data/shoes";
+
+/** The hero shoes, in hero order: `name` is their image alt text, `id` their product page slug. */
+export const HERO_SHOES = shoes
+  .filter((shoe) => shoe.heroOrder !== undefined)
+  .sort((a, b) => a.heroOrder! - b.heroOrder!);
 
 // Helpers for tests that compare 3D model screenshots (#31, #32)
 
@@ -62,10 +68,16 @@ export async function openHeroShoeAndCapture(page: Page, name: string) {
   return image;
 }
 
+/** Wait until a page's 3D model is loaded and its first frames have settled. */
+export async function waitForModelSettled(page: Page) {
+  const canvas = await waitForModel(page);
+  await page.waitForTimeout(1_500);
+  return canvas;
+}
+
 /** Screenshot a page's 3D canvas (product or Create page; header masked). */
 export async function capturePageModel(page: Page) {
-  const canvas = await waitForModel(page);
-  await page.waitForTimeout(1_500); // let the first frames settle
+  const canvas = await waitForModelSettled(page);
   return canvas.screenshot({ mask: [page.locator("header")] });
 }
 

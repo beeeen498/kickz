@@ -4,7 +4,7 @@ import { useEffect, useRef, Suspense } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Html, Center } from "@react-three/drei";
 import { MeshPart } from "@/data/meshParts";
-import { useModelCopy, type NewMaterial } from "@/hooks/useModelCopy";
+import { useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
 import * as THREE from "three";
 
 // ─── Props ───────────────────────────────────────────────
@@ -105,7 +105,7 @@ const ModelLoaderR3F = () => {
 };
 
 // every part starts grey, with its own clean material
-const greyPart: NewMaterial = () =>
+const greyPart: MakeMaterial = () =>
   new THREE.MeshStandardMaterial({
     color: "#808080",
     roughness: 0.5,

@@ -4,7 +4,7 @@ import { useState, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import { ShoeType } from "@/types";
-import { useModelCopy, type NewMaterial } from "@/hooks/useModelCopy";
+import { doubleSidedCopy, useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
 import * as THREE from "three";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
@@ -49,9 +49,8 @@ const ModelLoaderR3F = () => {
 
 // ─── 3D shoe model ───────────────────────────────────────
 // draw both sides, and soften models exported as pitch-dark metal
-const softenedCopy: NewMaterial = (original) => {
-  const material = original.clone();
-  material.side = THREE.DoubleSide;
+const softenedCopy: MakeMaterial = (original) => {
+  const material = doubleSidedCopy(original);
   if (material instanceof THREE.MeshStandardMaterial) {
     material.roughness = 0.6;
     material.metalness = 0.1;

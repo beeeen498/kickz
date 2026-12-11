@@ -5,7 +5,7 @@ import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import * as THREE from "three";
 import { ShoeType } from "@/types/index";
-import { useModelCopy, type NewMaterial } from "@/hooks/useModelCopy";
+import { doubleSidedCopy, useModelCopy } from "@/hooks/useModelCopy";
 import styles from "./Shoe.module.scss";
 
 interface ShoeModelProps {
@@ -80,16 +80,10 @@ const ShowAfterCameraFit = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-// the negative scale below turns faces inside out: draw both sides
-const doubleSidedCopy: NewMaterial = (original) => {
-  const material = original.clone();
-  material.side = THREE.DoubleSide;
-  return material;
-};
-
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
+  // double-sided: the negative scale below turns faces inside out
   const model = useModelCopy(scene, doubleSidedCopy);
 
   // <Center> centers the model (after rotation and scale) before <Bounds> fits

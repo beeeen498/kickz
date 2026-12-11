@@ -2,6 +2,21 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Hero shoe looks paler after visiting its product page (#32, PR #34)
+- Symptom: after opening a product page, the same shoe in the home hero looked different (Hawaii: paler, less metallic) than for a visitor who went straight to the hero
+- Error: no error; the Playwright test measured 10.0% of hero canvas pixels different with vs without visiting the product page first
+- Cause: `useGLTF` caches one scene per model file and every page shares it. The product page (`ItemView`) changed that shared scene's materials (roughness 0.6, metalness 0.1), so every later viewer drew the changed shoe. Only Hawaii showed it: its model is exported fully metallic (metalness 1); Jordan and Dunk Low are already non-metal, so forcing 0.1 barely changes them. The Create page (`CustomizableShoe`) replaced the shared scene's materials too, with no visible effect (colors are reloaded every visit)
+- Fix: `hooks/useModelCopy.ts` gives every viewer its own copy of the scene, with a new material per mesh (the Create shoe's 24 parts share one material, so per-part colors need one each); hero, product and Create pages use it ([PR #34](https://github.com/beeeen498/kickz/pull/34))
+- Lesson: same as #31: never change objects a library caches and shares. And a test that passes for some inputs isn't automatically too loose: check the data (here, the materials in the model files) before tightening it
+
+## 2026-12-11 — Product page 3D shoe framed wrong on first visit (#32, PR #34)
+- Symptom: the first visit to a product page showed the 3D shoe wrong (Dunk Low: a giant close-up of the side); leaving and coming back showed it right
+- Error: no error; the Playwright test measured 4.6–96% of canvas pixels different between first and second visit
+- Cause: the same bug as the hero in #31. `ItemView` centered the cached scene in a `useEffect`, after drei `<Bounds>` had fitted the camera to the un-centered model; the second visit reused the already-moved cached scene
+- Fix: center the copy with `<Center precise={false}>` inside `<Bounds>`, like the hero ([PR #34](https://github.com/beeeen498/kickz/pull/34))
+- Lesson: when a bug comes from a pattern (here: "fix up the cached model in useEffect"), search for every copy of the pattern; the product page had the hero's bug all along
+- Also: two test problems on the way, not app bugs: the test compared a 300×150 canvas (browser default, before R3F sized it) after pressing Back → the helper now waits until the canvas fills its box; and 4 software-WebGL browsers at once overloaded the Mac (slowest test 1 → 4 min) → 2 workers
+
 ## 2026-12-11 — Hero 3D shoe twitches while scrolling (#31, PR #33)
 - Symptom: after the first #31 fix, the hero shoe twitched (jumped ~20 px for a moment) while scrolling down to it. Ben's screen recording showed one-frame jumps of the shoe and its "Drag to rotate" label
 - Error: no error; a per-frame probe (camera direction in `scene.onAfterRender`) showed the camera aiming at two different points, flipping for one frame on every scroll step (23 times in one scroll)

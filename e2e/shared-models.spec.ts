@@ -1,10 +1,11 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import {
+  HERO_SHOES,
   capturePageModel,
   expectSameImage,
   openHeroShoeAndCapture,
   waitForHeroReady,
-  waitForModel,
+  waitForModelSettled,
 } from "./helpers/model3d";
 
 // Regression tests for #32: useGLTF caches one 3D scene per model file and
@@ -13,53 +14,48 @@ import {
 // Navigation stays client-side (link clicks, Back) so the cache survives,
 // like for a real visitor.
 
-// shoes shown both in the home hero and on a product page
-const SHOES = [
-  { slug: "hawaii", heroName: "HAWAII" },
-  { slug: "air-jordan", heroName: "JORDAN" },
-  { slug: "dunk-low", heroName: "DUNK LOW" },
-];
-
-const visibleLink = (page: import("@playwright/test").Page, name: string) =>
+const headerLink = (page: Page, name: string) =>
   page.locator("header").getByRole("link", { name, exact: true }).filter({ visible: true });
 
-for (const { slug } of SHOES) {
-  test(`product page ${slug}: 3D model looks the same on first and second visit`, async ({
+/** Go to the shop and back with the browser's Back button: no full page load. */
+async function leaveAndComeBack(page: Page, path: string) {
+  await headerLink(page, "Shop").click();
+  await expect(page).toHaveURL(/\/store$/);
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+}
+
+for (const { id } of HERO_SHOES) {
+  test(`product page ${id}: 3D model looks the same on first and second visit`, async ({
     page,
   }, testInfo) => {
-    await page.goto(`/store/${slug}`);
+    await page.goto(`/store/${id}`);
     const firstVisit = await capturePageModel(page);
-
-    // leave and come back without a full page load
-    await visibleLink(page, "Shop").click();
-    await expect(page).toHaveURL(/\/store$/);
-    await page.goBack();
-    await expect(page).toHaveURL(new RegExp(`/store/${slug}$`));
+    await leaveAndComeBack(page, `/store/${id}`);
     const secondVisit = await capturePageModel(page);
 
     await expectSameImage(page, testInfo, ["first-visit", firstVisit], ["second-visit", secondVisit]);
   });
 }
 
-for (const { slug, heroName } of SHOES) {
-  test(`hero ${heroName}: looks the same with or without visiting its product page first`, async ({
+for (const { id, name } of HERO_SHOES) {
+  test(`hero ${name}: looks the same with or without visiting its product page first`, async ({
     page,
     context,
   }, testInfo) => {
     // fresh visitor: home page only
     await page.goto("/");
     await waitForHeroReady(page);
-    const heroOnly = await openHeroShoeAndCapture(page, heroName);
+    const heroOnly = await openHeroShoeAndCapture(page, name);
 
     // another visitor: product page first, then home via the menu
     const other = await context.newPage();
-    await other.goto(`/store/${slug}`);
-    await waitForModel(other);
-    await other.waitForTimeout(1_500);
-    await visibleLink(other, "Home").click();
+    await other.goto(`/store/${id}`);
+    await waitForModelSettled(other);
+    await headerLink(other, "Home").click();
     await expect(other).toHaveURL(/\/$/);
     await waitForHeroReady(other);
-    const heroAfterProduct = await openHeroShoeAndCapture(other, heroName);
+    const heroAfterProduct = await openHeroShoeAndCapture(other, name);
 
     await expectSameImage(
       page,
@@ -77,11 +73,7 @@ test("create page: 3D model looks the same on first and second visit", async ({
 }, testInfo) => {
   await page.goto("/create");
   const firstVisit = await capturePageModel(page);
-
-  await visibleLink(page, "Shop").click();
-  await expect(page).toHaveURL(/\/store$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/create$/);
+  await leaveAndComeBack(page, "/create");
   const secondVisit = await capturePageModel(page);
 
   await expectSameImage(page, testInfo, ["first-visit", firstVisit], ["second-visit", secondVisit]);

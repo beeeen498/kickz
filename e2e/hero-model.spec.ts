@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import {
+  HERO_SHOES,
   expectSameImage,
   openHeroShoeAndCapture,
   waitForHeroReady,
@@ -12,12 +13,10 @@ import {
 // 2. while scrolling, the model twitched for one frame on every scroll step:
 //    track the "Drag to rotate" label, which drei moves with the camera
 
-// hero shoe names (data/shoes.ts, heroOrder), used as image alt text
-const HERO_SHOES = ["HAWAII", "JORDAN", "DUNK LOW"];
 // largest allowed movement of the camera-driven label while scrolling
 const MAX_LABEL_JUMP_PX = 3;
 
-for (const name of HERO_SHOES) {
+for (const { name } of HERO_SHOES) {
   test(`hero ${name}: 3D model looks the same on first open and reopen`, async ({
     page,
   }, testInfo) => {
@@ -30,7 +29,7 @@ for (const name of HERO_SHOES) {
   });
 }
 
-for (const name of HERO_SHOES) {
+for (const { name } of HERO_SHOES) {
   test(`hero ${name}: 3D model does not twitch while scrolling`, async ({ page }) => {
     await page.goto("/");
     await waitForHeroReady(page);

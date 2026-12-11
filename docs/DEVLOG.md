@@ -2,6 +2,19 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-11 — Viewers stop changing the shared 3D models (#32)
+- Built:
+  - `hooks/useModelCopy.ts`: `copyModel` (plain function) + `useModelCopy` hook: a private copy of a cached scene, one new material per mesh, freed on unmount; `doubleSidedCopy` shared by hero and product page
+  - `components/home/Shoe/Shoe.tsx`, `components/store/ItemView/ItemView.tsx`, `components/create/CustomizableShoe/CustomizableShoe.tsx` use it; product and Create pages center with `<Center precise={false}>` like the hero
+  - e2e: `e2e/shared-models.spec.ts` (product page first vs second visit, hero with vs without its product page first, Create page guard); shared helpers in `e2e/helpers/model3d.ts`, hero shoes read from `data/shoes.ts`
+  - `playwright.config.ts`: 2 workers, 3 min timeout (software WebGL is CPU-heavy)
+- Learned:
+  - One bug pattern can live in several places: the product page had the #31 bug too
+  - Check the data before calling a test too loose: only Hawaii's model is metallic, so only Hawaii showed the material change
+  - Parallel tests can slow each other down so much that they time out: measure one alone before blaming the code (58.8 s with the change vs 55.3 s without)
+- Problems: [hero paler after product page](DEBUG.md#2026-12-11--hero-shoe-looks-paler-after-visiting-its-product-page-32-pr-34), [product page framed wrong on first visit](DEBUG.md#2026-12-11--product-page-3d-shoe-framed-wrong-on-first-visit-32-pr-34)
+- Next: preview test by Ben and merge; then #7 (checkout card fields) or #29 (Draco decoder from Google's CDN)
+
 ## 2026-12-11 — Fix hero 3D shoes on first open, first e2e test (#31)
 - Built:
   - #31: `components/home/Shoe/Shoe.tsx` clones the cached model and centers it with drei `<Center>`, so the first open looks like every later open
@@ -13,7 +26,7 @@ What was done, session by session. Newest at the top.
   - Screenshot tests need a fixed page state (same scroll, animations finished, overlays masked) or they flake
 - Problems: [hero 3D shoes framed wrong](DEBUG.md#2026-12-11--hero-3d-shoes-framed-wrong-on-first-open-31); the first version of the test was flaky (page overlays and a still-running close animation in the screenshot) → fixed scroll position, waits, masks
 - Problems (2): [twitch while scrolling](DEBUG.md#2026-12-11--hero-3d-shoe-twitches-while-scrolling-31-pr-33), caused by my first fix (`<Center>` measured a different box than `<Bounds>`); found from Ben's screen recording, fixed with `precise={false}`, plus a per-frame e2e test
-- Next: preview test by Ben and merge; then #32 (same cache problem on the product page)
+- Next: #32 (same cache problem on the product page)
 
 ## 2026-12-11 — Security update, cleanup and smaller 3D models (#1–#4)
 - Built:
