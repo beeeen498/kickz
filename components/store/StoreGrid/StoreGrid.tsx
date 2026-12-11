@@ -34,18 +34,24 @@ const StoreGrid = () => {
   const [priceRange, setPriceRange] = useState(maxPrice);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  // ─── Change page; scroll to top only when the page really changes ──
+  const goToPage = (page: number) => {
+    if (page !== currentPage) window.scrollTo({ top: 0, behavior: "smooth" });
+    setCurrentPage(page);
+  };
+
   // ─── Toggle brand filter ───────────────────────────
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
       prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand],
     );
-    setCurrentPage(1); // reset to page 1 when filter changes
+    goToPage(1); // reset to page 1 when filter changes
   };
 
   // ─── Reset page when price changes ────────────────
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPriceRange(Number(e.target.value));
-    setCurrentPage(1);
+    goToPage(1);
   };
 
   // ─── Filtered shoes ────────────────────────────────
@@ -64,17 +70,6 @@ const StoreGrid = () => {
     (currentPage - 1) * SHOES_PER_PAGE,
     currentPage * SHOES_PER_PAGE,
   );
-
-  // ─── Scroll to top on page change ───────────────────
-  const goToPage = (page: number) => {
-    setCurrentPage(page);
-  };
-
-  useEffect(() => {
-    if (!loading) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [currentPage]);
 
   return (
     <section className={styles.storeSection}>

@@ -91,7 +91,7 @@ const useHeroAnimation = (
     }, heroRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [heroRef, headerRef]);
 };
 
 export default useHeroAnimation;
