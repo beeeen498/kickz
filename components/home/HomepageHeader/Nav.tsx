@@ -42,13 +42,9 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
           <a
             href="#hero"
             onClick={(e) => {
+              // this header is only on the home page: scroll smoothly
               e.preventDefault();
-              const el = document.getElementById("hero");
-              if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
-              } else {
-                window.location.href = "/#hero";
-              }
+              document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
             Home
@@ -62,14 +58,7 @@ const Nav = ({ scrolled }: { scrolled: boolean }) => {
             href="#featured"
             onClick={(e) => {
               e.preventDefault();
-              const el = document.getElementById("featured");
-              if (el) {
-                // already on homepage — just scroll
-                el.scrollIntoView({ behavior: "smooth" });
-              } else {
-                // on another page — navigate, then scroll
-                window.location.href = "/#featured";
-              }
+              document.getElementById("featured")?.scrollIntoView({ behavior: "smooth" });
             }}
           >
             New Drops

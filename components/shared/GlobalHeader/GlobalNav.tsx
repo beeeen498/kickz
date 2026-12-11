@@ -59,7 +59,7 @@ const GlobalNav = () => {
             <Link href="/store">Shop</Link>
           </li>
           <li className={styles.navListItem}>
-            <a href="/#featured">New Drops</a>
+            <Link href="/#featured">New Drops</Link>
           </li>
           <li className={styles.navListItem}>
             <Link href="/create">Create</Link>
@@ -95,7 +95,7 @@ const GlobalNav = () => {
                   <Link href="/store">Shop</Link>
                 </li>
                 <li onClick={() => setIsOpen(false)}>
-                  <a href="/#featured">New Drops</a>
+                  <Link href="/#featured">New Drops</Link>
                 </li>
                 <li onClick={() => setIsOpen(false)}>
                   <Link href="/create">Create</Link>

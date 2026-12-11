@@ -45,7 +45,7 @@ const Footer = () => {
         <nav className={styles.navLinks}>
           <Link href="/#hero">Home</Link>
           <Link href="/store">Shop</Link>
-          <a href="#featured">New Drops</a>
+          <Link href="/#featured">New Drops</Link>
           <Link href="/create">Create</Link>
         </nav>
 
