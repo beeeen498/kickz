@@ -34,17 +34,19 @@ const CartDrawer = () => {
     };
   }, [isOpen]);
 
-  // ─── Reset confirmation when drawer closes ─────────
-  useEffect(() => {
-    if (!isOpen) setConfirmClear(false);
-  }, [isOpen]);
+  // ─── Close, and cancel a pending "Are you sure?" ────
+  // (only this drawer closes the cart, so every close goes through here)
+  const close = () => {
+    setConfirmClear(false);
+    closeCart();
+  };
 
   return (
     <>
       {/* ─── Dark overlay ──────────────────────────────── */}
       <div
         className={`${styles.overlay} ${isOpen ? styles.overlayOpen : ""}`}
-        onClick={closeCart}
+        onClick={close}
       />
 
       {/* ─── Drawer panel ──────────────────────────────── */}
@@ -54,7 +56,7 @@ const CartDrawer = () => {
           <h2 className={styles.title}>Your Cart</h2>
           <button
             className={styles.closeBtn}
-            onClick={closeCart}
+            onClick={close}
             aria-label="Close cart"
           >
             <IoMdClose size={24} />
@@ -153,7 +155,7 @@ const CartDrawer = () => {
               <button
                 className={styles.checkoutBtn}
                 onClick={() => {
-                  closeCart();
+                  close();
                   router.push("/checkout");
                 }}
               >

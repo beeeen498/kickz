@@ -57,3 +57,15 @@ test("footer 'New Drops' goes to the home page section without a reload", async 
   await expect(page.locator("#featured")).toBeInViewport();
   await expectNoReload(page);
 });
+
+test("mobile menu opens and closes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/store");
+  const closeMenu = page.getByRole("button", { name: "Close menu" });
+  await expect(closeMenu).not.toBeInViewport();
+
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(closeMenu).toBeInViewport();
+  await closeMenu.click();
+  await expect(closeMenu).not.toBeInViewport();
+});

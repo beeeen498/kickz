@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useLayoutEffect, useEffect } from "react";
+import { useRef, useState, useLayoutEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShoeType } from "@/types/index";
@@ -15,8 +15,10 @@ import useHeroAnimation from "@/hooks/useHeroAnimation";
 gsap.registerPlugin(ScrollTrigger);
 
 const Page = () => {
-  const [selectedShoe, setSelectedShoe] = useState<ShoeType | null>(null);
+  const [pickedShoe, setPickedShoe] = useState<ShoeType | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  // no open panel → no shoe (the last picked one is kept until the next pick)
+  const selectedShoe = activeIndex === null ? null : pickedShoe;
 
   const heroRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -26,13 +28,6 @@ const Page = () => {
   // hero entrance animation
   const isAnimating = useRef(false);
   useHeroAnimation(heroRef, headerRef);
-
-  // clear shoe when hero is closed
-  useEffect(() => {
-    if (activeIndex === null) {
-      setSelectedShoe(null);
-    }
-  }, [activeIndex]);
 
   // scroll-driven title animation
   useLayoutEffect(() => {
@@ -94,7 +89,7 @@ const Page = () => {
       {/* hero + shoe viewer */}
       <Hero
         ref={heroRef}
-        onShoeSelect={setSelectedShoe}
+        onShoeSelect={setPickedShoe}
         activeIndex={activeIndex}
         setActiveIndex={setActiveIndex}
         selectedShoe={selectedShoe}

@@ -24,12 +24,13 @@ const CameraAnimator = ({
   selectedPart: string | null;
   meshParts: MeshPart[];
 }) => {
-  const { camera, controls } = useThree();
   const cameraGoal = useRef(new THREE.Vector3(7, 0, 0));
   const isAnimating = useRef(false);
   const prevPart = useRef<string | null>(null);
 
-  useFrame(() => {
+  // camera and controls come from the frame state: three.js objects are meant
+  // to be changed every frame (values returned by hooks are not)
+  useFrame(({ camera, controls }) => {
     // part changed to a new selection
     if (selectedPart !== prevPart.current && controls) {
       if (selectedPart) {

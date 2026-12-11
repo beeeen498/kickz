@@ -4,15 +4,13 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { IoMdClose } from "react-icons/io";
+import { useIsClient } from "@/hooks/useIsClient";
 import styles from "./GlobalNav.module.scss";
 
 const GlobalNav = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  // the mobile panel is portaled to document.body, which exists only in the browser
+  const mounted = useIsClient();
 
   useEffect(() => {
     if (isOpen) {

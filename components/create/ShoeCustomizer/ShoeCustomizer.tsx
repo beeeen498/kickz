@@ -47,7 +47,10 @@ const ShoeCustomizer = () => {
   }, []);
 
   // ─── Load saved design on mount ────────────────────────
+  // After the first render on purpose: the server cannot read localStorage, so
+  // reading it during render would differ from the server HTML (hydration error)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- syncing from localStorage after hydration
     setMeshParts(loadSavedParts());
     setShoeName(loadSavedName());
     setLoaded(true);
