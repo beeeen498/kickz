@@ -2,12 +2,13 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
-## 2026-12-11 — Hero 3D shoe twitches when it appears (#31, PR #33)
-- Symptom: after the #31 fix, a hero shoe appeared from the wrong camera for a moment, then jumped into place
-- Error: no error; a temporary per-frame probe showed the first visible frame at the default camera (0,0,5), the fitted camera one frame later. Same on `main` (hidden there behind the bigger #31 bug)
-- Cause: drei `<Bounds>` `fit()` only sets a goal; `useFrame` moves the camera on the 2nd frame (START → ACTIVE → apply), even with `maxDuration={0}`. A new model's first frame is slow (shader compile, texture upload), so the wrong frame stays on screen long enough to see
-- Fix: `ShowAfterCameraFit` keeps the model invisible for the first 2 frames; the probe then showed no visible frame with the default camera ([PR #33](https://github.com/beeeen498/kickz/pull/33))
-- Lesson: "no animation" settings can still apply changes a frame late; measure per frame (camera, visibility) instead of judging from screenshots. If a drei update changes Bounds' timing, re-check this
+## 2026-12-11 — Hero 3D shoe twitches while scrolling (#31, PR #33)
+- Symptom: after the first #31 fix, the hero shoe twitched (jumped ~20 px for a moment) while scrolling down to it. Ben's screen recording showed one-frame jumps of the shoe and its "Drag to rotate" label
+- Error: no error; a per-frame probe (camera direction in `scene.onAfterRender`) showed the camera aiming at two different points, flipping for one frame on every scroll step (23 times in one scroll)
+- Cause: **introduced by my own fix.** drei `<Center>` measures a *precise* box by default; `<Bounds>` measures a loose box, so Bounds thought the center was at (-0.51, 0.17) while `OrbitControls` aims at (0,0,0). R3F re-measures the canvas on scroll, `observe` makes Bounds re-fit each time, and each re-fit aimed the camera at its own center for one frame before OrbitControls aimed it back. The old code centered with the same loose box as Bounds, so it never had this
+- Also found: Bounds moves the camera only on the 2nd frame after a fit, so a new model's first frame was drawn from the default camera (close-up). `ShowAfterCameraFit` hides the model for those frames
+- Fix: `<Center precise={false}>` (same box as Bounds → both agree on (0,0,0)); e2e test tracks the label on every frame while scrolling ([PR #33](https://github.com/beeeen498/kickz/pull/33))
+- Lesson: my first per-frame probe logged camera *position* only and missed a *rotation* change; log what is actually rendered. And when the user still sees the bug, the test doesn't reproduce their symptom: get a recording before changing more code. A test only counts after it has failed on the broken code (the first label test passed on both, because it measured the wrong element)
 
 ## 2026-12-11 — Hero 3D shoes framed wrong on first open (#31)
 - Symptom: the first time a hero shoe was opened, its 3D model was zoomed/flipped (Dunk Low) or tilted (Jordan, Hawaii); after closing and reopening it looked right

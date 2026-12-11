@@ -12,6 +12,7 @@ What was done, session by session. Newest at the top.
   - A unit test cannot catch a render-order bug; the right test was a real browser
   - Screenshot tests need a fixed page state (same scroll, animations finished, overlays masked) or they flake
 - Problems: [hero 3D shoes framed wrong](DEBUG.md#2026-12-11--hero-3d-shoes-framed-wrong-on-first-open-31); the first version of the test was flaky (page overlays and a still-running close animation in the screenshot) → fixed scroll position, waits, masks
+- Problems (2): [twitch while scrolling](DEBUG.md#2026-12-11--hero-3d-shoe-twitches-while-scrolling-31-pr-33), caused by my first fix (`<Center>` measured a different box than `<Bounds>`); found from Ben's screen recording, fixed with `precise={false}`, plus a per-frame e2e test
 - Next: preview test by Ben and merge; then #32 (same cache problem on the product page)
 
 ## 2026-12-11 — Security update, cleanup and smaller 3D models (#1–#4)

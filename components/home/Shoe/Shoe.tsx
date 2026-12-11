@@ -112,11 +112,14 @@ const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
 
   // <Center> centers the model (after rotation and scale) before <Bounds> fits
-  // the camera to it; centering in a useEffect ran too late on first open (#31)
+  // the camera to it; centering in a useEffect ran too late on first open (#31).
+  // precise={false}: measure the same (loose) box as <Bounds>, so both agree the
+  // center is (0,0,0), where OrbitControls aims. Otherwise every Bounds re-fit
+  // (on each scroll, via `observe`) aims the camera elsewhere for one frame.
   return (
     <Bounds fit clip observe maxDuration={0}>
       <ShowAfterCameraFit>
-        <Center>
+        <Center precise={false}>
           <primitive
             rotation={[0, -Math.PI / -1, -0.45]}
             scale={[-1, 1, 1]}
