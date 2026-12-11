@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, Suspense } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { useEffect, useState, Suspense } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
-import * as THREE from "three";
 import { ShoeType } from "@/types/index";
 import { doubleSidedCopy, useModelCopy } from "@/hooks/useModelCopy";
+import ShowAfterCameraFit from "@/components/shared/ShowAfterCameraFit/ShowAfterCameraFit";
 import styles from "./Shoe.module.scss";
 
 interface ShoeModelProps {
@@ -53,30 +53,6 @@ const ModelLoaderR3F = () => {
         </p>
       </div>
     </Html>
-  );
-};
-
-// drei <Bounds> moves the camera on the 2nd frame after fitting (even with
-// maxDuration={0}), so a new model's first frame was drawn from the starting
-// camera: a visible twitch. Keep the model hidden until the camera is in place.
-const FRAMES_UNTIL_CAMERA_FITTED = 2;
-
-const ShowAfterCameraFit = ({ children }: { children: React.ReactNode }) => {
-  const group = useRef<THREE.Group>(null);
-  const frames = useRef(0);
-
-  useFrame(() => {
-    if (!group.current || group.current.visible) return;
-    frames.current += 1;
-    if (frames.current >= FRAMES_UNTIL_CAMERA_FITTED) {
-      group.current.visible = true;
-    }
-  });
-
-  return (
-    <group ref={group} visible={false}>
-      {children}
-    </group>
   );
 };
 

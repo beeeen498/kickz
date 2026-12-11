@@ -5,6 +5,7 @@ import { Canvas } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import { ShoeType } from "@/types";
 import { doubleSidedCopy, useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
+import ShowAfterCameraFit from "@/components/shared/ShowAfterCameraFit/ShowAfterCameraFit";
 import * as THREE from "three";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
@@ -65,12 +66,14 @@ const ShoeModel = ({ modelPath }: { modelPath: string }) => {
 
   // <Center> centers before <Bounds> fits the camera (a useEffect ran too late
   // on the first visit); precise={false} measures the same box as <Bounds>, so
-  // re-fits on scroll don't twitch (same fix as the hero, #31)
+  // re-fits on scroll don't twitch; hidden until the camera is fitted (as the hero, #31)
   return (
     <Bounds fit clip observe maxDuration={0}>
-      <Center precise={false}>
-        <primitive object={model} />
-      </Center>
+      <ShowAfterCameraFit>
+        <Center precise={false}>
+          <primitive object={model} />
+        </Center>
+      </ShowAfterCameraFit>
     </Bounds>
   );
 };

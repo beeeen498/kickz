@@ -8,6 +8,7 @@ What was done, session by session. Newest at the top.
   - `components/home/Shoe/Shoe.tsx`, `components/store/ItemView/ItemView.tsx`, `components/create/CustomizableShoe/CustomizableShoe.tsx` use it; product and Create pages center with `<Center precise={false}>` like the hero
   - e2e: `e2e/shared-models.spec.ts` (product page first vs second visit, hero with vs without its product page first, Create page guard); shared helpers in `e2e/helpers/model3d.ts`, hero shoes read from `data/shoes.ts`
   - `playwright.config.ts`: 2 workers, 3 min timeout (software WebGL is CPU-heavy)
+  - `components/shared/ShowAfterCameraFit/`: moved out of the hero, also used on the product page (no one-frame close-up flash); e2e flash tests for product pages and hero (19 e2e tests)
 - Learned:
   - One bug pattern can live in several places: the product page had the #31 bug too
   - Check the data before calling a test too loose: only Hawaii's model is metallic, so only Hawaii showed the material change

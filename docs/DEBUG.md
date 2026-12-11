@@ -14,7 +14,8 @@ Solved bugs and what they taught me. Newest at the top.
 - Error: no error; the Playwright test measured 4.6–96% of canvas pixels different between first and second visit
 - Cause: the same bug as the hero in #31. `ItemView` centered the cached scene in a `useEffect`, after drei `<Bounds>` had fitted the camera to the un-centered model; the second visit reused the already-moved cached scene
 - Fix: center the copy with `<Center precise={false}>` inside `<Bounds>`, like the hero ([PR #34](https://github.com/beeeen498/kickz/pull/34))
-- Lesson: when a bug comes from a pattern (here: "fix up the cached model in useEffect"), search for every copy of the pattern; the product page had the hero's bug all along
+- Then (found by Ben on the preview): the product page still flashed a huge shoe for one frame while it appeared. Same cause as the hero's in #31: `<Bounds>` moves the camera on the 2nd frame, so the 1st is drawn from the starting camera. Fix: `ShowAfterCameraFit` moved to `components/shared/` and used on the product page too. Test: the canvas's non-transparent share on every frame (71–81% for one frame without the fix, 10–18% settled); it now covers the hero as well, which had the fix but no test
+- Lesson: when a bug comes from a pattern (here: "fix up the cached model in useEffect"), search for every copy of the pattern; the product page had the hero's bug all along, including the one-frame flash. When a fix is applied in one viewer, ask which other viewers need it
 - Also: two test problems on the way, not app bugs: the test compared a 300×150 canvas (browser default, before R3F sized it) after pressing Back → the helper now waits until the canvas fills its box; and 4 software-WebGL browsers at once overloaded the Mac (slowest test 1 → 4 min) → 2 workers
 
 ## 2026-12-11 — Hero 3D shoe twitches while scrolling (#31, PR #33)
