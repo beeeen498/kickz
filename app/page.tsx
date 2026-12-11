@@ -15,10 +15,10 @@ import useHeroAnimation from "@/hooks/useHeroAnimation";
 gsap.registerPlugin(ScrollTrigger);
 
 const Page = () => {
-  const [pickedShoe, setPickedShoe] = useState<ShoeType | null>(null);
+  const [lastPickedShoe, setLastPickedShoe] = useState<ShoeType | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  // no open panel → no shoe (the last picked one is kept until the next pick)
-  const selectedShoe = activeIndex === null ? null : pickedShoe;
+  // no open panel → no shoe
+  const selectedShoe = activeIndex === null ? null : lastPickedShoe;
 
   const heroRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -89,7 +89,7 @@ const Page = () => {
       {/* hero + shoe viewer */}
       <Hero
         ref={heroRef}
-        onShoeSelect={setPickedShoe}
+        onShoeSelect={setLastPickedShoe}
         activeIndex={activeIndex}
         setActiveIndex={setActiveIndex}
         selectedShoe={selectedShoe}

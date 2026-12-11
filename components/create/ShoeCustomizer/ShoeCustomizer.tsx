@@ -76,7 +76,12 @@ const ShoeCustomizer = () => {
 
     const { camera, gl, scene } = threeStore.current;
     // the Create canvas uses a perspective camera (it has a field of view)
-    if (!(camera instanceof THREE.PerspectiveCamera)) return "";
+    if (!(camera instanceof THREE.PerspectiveCamera)) {
+      console.error(
+        "Custom shoe screenshot skipped: the 3D camera is not a PerspectiveCamera",
+      );
+      return "";
+    }
     const controls = threeStore.current.controls as OrbitControlsImpl | null;
 
     const savedPos = camera.position.clone();

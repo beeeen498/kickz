@@ -7,12 +7,44 @@ import { useRouter } from "next/navigation";
 import useCartStore from "@/store/useCartStore";
 import styles from "./CartDrawer.module.scss";
 
+// ─── "Clear Cart", with an "Are you sure?" step ──────
+const ClearCart = ({ onClear }: { onClear: () => void }) => {
+  const [confirming, setConfirming] = useState(false);
+
+  if (!confirming) {
+    return (
+      <button className={styles.clearLink} onClick={() => setConfirming(true)}>
+        Clear Cart
+      </button>
+    );
+  }
+  return (
+    <div className={styles.confirmClear}>
+      <p className={styles.confirmText}>Are you sure?</p>
+      <div className={styles.confirmBtns}>
+        <button
+          className={styles.confirmYes}
+          onClick={() => {
+            onClear();
+            setConfirming(false);
+          }}
+        >
+          Yes, clear it
+        </button>
+        <button
+          className={styles.confirmNo}
+          onClick={() => setConfirming(false)}
+        >
+          Never mind
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const CartDrawer = () => {
   const { items, isOpen, closeCart, removeItem, updateQuantity, clearCart } =
     useCartStore();
-
-  // ─── "Are you sure?" confirmation for clear cart ────
-  const [confirmClear, setConfirmClear] = useState(false);
 
   const router = useRouter();
 
@@ -34,19 +66,12 @@ const CartDrawer = () => {
     };
   }, [isOpen]);
 
-  // ─── Close, and cancel a pending "Are you sure?" ────
-  // (only this drawer closes the cart, so every close goes through here)
-  const close = () => {
-    setConfirmClear(false);
-    closeCart();
-  };
-
   return (
     <>
       {/* ─── Dark overlay ──────────────────────────────── */}
       <div
         className={`${styles.overlay} ${isOpen ? styles.overlayOpen : ""}`}
-        onClick={close}
+        onClick={closeCart}
       />
 
       {/* ─── Drawer panel ──────────────────────────────── */}
@@ -56,7 +81,7 @@ const CartDrawer = () => {
           <h2 className={styles.title}>Your Cart</h2>
           <button
             className={styles.closeBtn}
-            onClick={close}
+            onClick={closeCart}
             aria-label="Close cart"
           >
             <IoMdClose size={24} />
@@ -155,7 +180,7 @@ const CartDrawer = () => {
               <button
                 className={styles.checkoutBtn}
                 onClick={() => {
-                  close();
+                  closeCart();
                   router.push("/checkout");
                 }}
               >
@@ -163,35 +188,9 @@ const CartDrawer = () => {
               </button>
 
               {/* ─── Clear cart ───────────────────────── */}
-              {!confirmClear ? (
-                <button
-                  className={styles.clearLink}
-                  onClick={() => setConfirmClear(true)}
-                >
-                  Clear Cart
-                </button>
-              ) : (
-                <div className={styles.confirmClear}>
-                  <p className={styles.confirmText}>Are you sure?</p>
-                  <div className={styles.confirmBtns}>
-                    <button
-                      className={styles.confirmYes}
-                      onClick={() => {
-                        clearCart();
-                        setConfirmClear(false);
-                      }}
-                    >
-                      Yes, clear it
-                    </button>
-                    <button
-                      className={styles.confirmNo}
-                      onClick={() => setConfirmClear(false)}
-                    >
-                      Never mind
-                    </button>
-                  </div>
-                </div>
-              )}
+              {/* new key on open/close: React starts ClearCart fresh, so a
+                  pending "Are you sure?" never survives closing the drawer */}
+              <ClearCart key={isOpen ? "open" : "closed"} onClear={clearCart} />
             </div>
           </>
         )}

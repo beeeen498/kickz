@@ -8,14 +8,12 @@ import { waitForHeroReady } from "./helpers/model3d";
 /** Mark the page; a full reload wipes the mark. */
 async function markPage(page: Page) {
   await page.evaluate(() => {
-    (window as unknown as { __noReload: boolean }).__noReload = true;
+    window.__noReload = true;
   });
 }
 
 async function expectNoReload(page: Page) {
-  const survived = await page.evaluate(
-    () => (window as unknown as { __noReload?: boolean }).__noReload === true,
-  );
+  const survived = await page.evaluate(() => window.__noReload === true);
   expect(survived, "page was not fully reloaded").toBe(true);
 }
 

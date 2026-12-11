@@ -32,10 +32,7 @@ const headerLink = (page: Page, name: string) =>
 async function expectNoCloseUpFlash(page: Page) {
   // software WebGL draws only a few frames per second at first: wait for frames
   await page.waitForFunction(
-    (count) =>
-      (window as unknown as { __coverage: number[] }).__coverage.filter(
-        (s) => s > 0,
-      ).length >= count,
+    (count) => window.__coverage.filter((s) => s > 0).length >= count,
     FRAMES_WITH_MODEL,
   );
 

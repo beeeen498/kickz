@@ -7,8 +7,10 @@ What was done, session by session. Newest at the top.
 - Built:
   - ESLint 10 with Next 16's flat config (`eslint.config.mjs`: core-web-vitals + typescript + eslint-config-prettier), Prettier 3; scripts `lint`, `typecheck`, `format`, `format:check` (README "Scripts")
   - Lint 20 errors / 18 warnings → 0 errors / 6 warnings (the 6: `<img>` → `next/image`, left for #16)
-  - Real fixes: internal links switch pages without a full reload, footer "New Drops" works outside the home page, Create page component no longer remounted every render, store page change scrolls to top without an effect
+  - Bug fixes: internal links switch pages without a full reload, footer "New Drops" works outside the home page
+  - Refactors without a visible change: Create page component no longer remounted every render, store page change scrolls to top without an effect, cart "Are you sure?" resets by itself (`key`) whoever closes the drawer
   - Cleanups: unused code (one left from #32), real types instead of `any`, derived state instead of setState in effects, `hooks/useIsClient.ts`, camera/controls from the `useFrame` state
+  - Review fixes: test window fields typed once (`e2e/helpers/window-globals.d.ts`), Create cart test checks the picture in the cart drawer, a logged error instead of a silent empty screenshot
   - e2e: navigation (no reloads, footer, mobile menu), cart "Are you sure?", store pagination, Create page cart picture (27 tests)
   - Prettier formatting in its own commit, so the real changes stay readable
 - Learned:

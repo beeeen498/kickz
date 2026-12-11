@@ -165,8 +165,7 @@ export async function recordCanvasCoverage(page: Page) {
       return Reflect.apply(getContext, this, [type, attributes]);
     } as typeof getContext;
 
-    const w = window as unknown as { __coverage: number[] };
-    w.__coverage = [];
+    window.__coverage = [];
     const small = document.createElement("canvas"); // downscaled copy: fast to count
     small.width = 80;
     small.height = 80;
@@ -179,7 +178,7 @@ export async function recordCanvasCoverage(page: Page) {
         const px = ctx.getImageData(0, 0, 80, 80).data;
         let covered = 0;
         for (let i = 3; i < px.length; i += 4) if (px[i] > 0) covered++;
-        w.__coverage.push(covered / (80 * 80));
+        window.__coverage.push(covered / (80 * 80));
       }
       requestAnimationFrame(record);
     };
@@ -189,7 +188,5 @@ export async function recordCanvasCoverage(page: Page) {
 
 /** The per-frame canvas coverage recorded so far (see recordCanvasCoverage). */
 export async function canvasCoverage(page: Page) {
-  return page.evaluate(
-    () => (window as unknown as { __coverage: number[] }).__coverage,
-  );
+  return page.evaluate(() => window.__coverage);
 }

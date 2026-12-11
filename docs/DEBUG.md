@@ -2,12 +2,20 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-11 — Internal links reloaded the whole app (#18, PR #36)
+
+- Symptom: "New Drops" in the header and mobile menu (on every page but home) and "View All" on the home page made the browser load the site from scratch: a white flash, the hero entrance animation again, 3D models downloaded again
+- Error: lint `@next/next/no-html-link-for-pages` (3) and `no-location-assign-relative-destination` (2); the new e2e test's page mark was gone after the click
+- Cause: plain `<a href="/...">` (and `window.location.href = ...`) is a normal browser navigation; only Next's `<Link>` (or `router.push`) switches pages inside the running app
+- Fix: `next/link` for the three links; the home header's `window.location` fallback could never run (that header is only on the home page) and was removed. e2e `navigation.spec.ts` sets a mark on `window` before each click and checks it survives ([PR #36](https://github.com/beeeen498/kickz/pull/36))
+- Lesson: in Next.js, every internal link is `<Link>`; a plain `<a>` works but quietly restarts the app
+
 ## 2026-12-11 — Footer "New Drops" link did nothing outside the home page (#18, PR #36)
 
 - Symptom: on the store, product, Create or checkout page, clicking "New Drops" in the footer did nothing
 - Error: no error; the new e2e test stayed on `/store#featured` instead of going to `/#featured`
-- Cause: the footer link was `<a href="#featured">`, which means "the #featured section **of this page**"; only the home page has one. Lint could not flag it (it looks like an in-page link). Found while writing tests for lint's `no-html-link-for-pages` errors: the header's "New Drops" and home "View All" used plain `<a>`, so they fully reloaded the app (animations, 3D models, state)
-- Fix: `<Link href="/#featured">` (and `next/link` for the other plain links); e2e `navigation.spec.ts` marks the page and checks the mark survives each click ([PR #36](https://github.com/beeeen498/kickz/pull/36))
+- Cause: the footer link was `<a href="#featured">`, which means "the #featured section **of this page**"; only the home page has one. Lint could not flag it (it looks like an in-page link). Found while writing tests for the [full-reload links](#2026-12-11--internal-links-reloaded-the-whole-app-18-pr-36)
+- Fix: `<Link href="/#featured">`; e2e `navigation.spec.ts` clicks it from the store page ([PR #36](https://github.com/beeeen498/kickz/pull/36))
 - Lesson: a link's target depends on the page it's on; test links from every page they appear on, not only the home page. Lint finds some bugs; writing the test for a lint error found a worse one next to it
 
 ## 2026-12-11 — Hero shoe looks paler after visiting its product page (#32, PR #34)

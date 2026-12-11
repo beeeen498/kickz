@@ -46,12 +46,8 @@ for (const { name } of HERO_SHOES) {
 
     // record, on every animation frame, where the label sits inside the canvas
     await page.evaluate(() => {
-      const w = window as unknown as {
-        __labelOffsets: number[][];
-        __recording: boolean;
-      };
-      w.__labelOffsets = [];
-      w.__recording = true;
+      window.__labelOffsets = [];
+      window.__recording = true;
       const record = () => {
         const canvas = document.querySelector("canvas");
         // innermost div with the label text (outer wrappers contain it too)
@@ -61,9 +57,9 @@ for (const { name } of HERO_SHOES) {
         if (canvas && label) {
           const c = canvas.getBoundingClientRect();
           const l = label.getBoundingClientRect();
-          w.__labelOffsets.push([l.left - c.left, l.top - c.top]);
+          window.__labelOffsets.push([l.left - c.left, l.top - c.top]);
         }
-        if (w.__recording) requestAnimationFrame(record);
+        if (window.__recording) requestAnimationFrame(record);
       };
       requestAnimationFrame(record);
     });
@@ -77,12 +73,8 @@ for (const { name } of HERO_SHOES) {
     await page.waitForTimeout(1_000);
 
     const offsets = await page.evaluate(() => {
-      const w = window as unknown as {
-        __labelOffsets: number[][];
-        __recording: boolean;
-      };
-      w.__recording = false;
-      return w.__labelOffsets;
+      window.__recording = false;
+      return window.__labelOffsets;
     });
     expect(offsets.length, "label frames recorded").toBeGreaterThan(10);
 
