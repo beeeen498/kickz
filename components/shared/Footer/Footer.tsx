@@ -52,7 +52,7 @@ const Footer = () => {
         {/* ─── Newsletter ──────────────────────────── */}
         <div className={styles.newsletterBlock}>
           {subscribed ? (
-            <p className={styles.successMessage}>You're in! 🎉</p>
+            <p className={styles.successMessage}>You&apos;re in! 🎉</p>
           ) : (
             <>
               <p className={styles.newsletterTitle}>Stay in the loop</p>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, Suspense } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { Canvas, useThree, useFrame, type RootState } from "@react-three/fiber";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import { useGLTF, OrbitControls, Html, Center } from "@react-three/drei";
 import { MeshPart } from "@/data/meshParts";
 import { useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
@@ -12,7 +13,7 @@ interface CustomizableShoeProps {
   meshParts: MeshPart[];
   selectedPart: string | null;
   highlightedPart: string | null;
-  onStoreReady: (store: any) => void;
+  onStoreReady: (store: RootState) => void;
 }
 
 // ─── Camera animator — smoothly moves orbit target to selected mesh ──
@@ -36,13 +37,13 @@ const CameraAnimator = ({
         if (part) {
           cameraGoal.current.set(...part.camera);
           isAnimating.current = true;
-          (controls as any).enabled = false;
+          (controls as OrbitControlsImpl).enabled = false;
         }
       } else {
         // reset — go back to initial position
         cameraGoal.current.set(7, 0, 0);
         isAnimating.current = true;
-        (controls as any).enabled = false;
+        (controls as OrbitControlsImpl).enabled = false;
       }
       prevPart.current = selectedPart;
     }
@@ -56,7 +57,7 @@ const CameraAnimator = ({
       isAnimating.current = false;
 
       if (controls) {
-        const orbitControls = controls as any;
+        const orbitControls = controls as OrbitControlsImpl;
         orbitControls.target.set(0, 0, 0);
         orbitControls.enabled = true;
         orbitControls.update();
@@ -167,7 +168,7 @@ const ShoeModel = ({
 
 // ─── Canvas wrapper ──────────────────────────────────────
 const CustomizableShoe = (props: CustomizableShoeProps) => {
-  const StoreExposer = ({ onReady }: { onReady: (store: any) => void }) => {
+  const StoreExposer = ({ onReady }: { onReady: (store: RootState) => void }) => {
     const store = useThree();
     useEffect(() => {
       onReady(store);

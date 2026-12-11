@@ -46,7 +46,6 @@ const Page = () => {
     // wait for the expand animation to finish
     const timeout = setTimeout(() => {
       const rect = title.getBoundingClientRect();
-      const heroRect = heroRef.current!.getBoundingClientRect();
 
       // where we want the title to end up (top-left of shoe viewer)
       const targetTop = window.innerHeight * 1 + 50;

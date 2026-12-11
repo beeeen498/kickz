@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import type { RootState } from "@react-three/fiber";
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
+import * as THREE from "three";
 import { getDefaultParts, MeshPart } from "@/data/meshParts";
 import CustomizableShoe from "@/components/create/CustomizableShoe/CustomizableShoe";
 import ColorPanel from "@/components/create/ColorPanel/ColorPanel";
@@ -37,9 +40,9 @@ const ShoeCustomizer = () => {
   const [activePreset, setActivePreset] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const canvasWrapperRef = useRef<HTMLDivElement>(null);
-  const threeStore = useRef<any>(null);
+  const threeStore = useRef<RootState | null>(null);
 
-  const handleStoreReady = useCallback((store: any) => {
+  const handleStoreReady = useCallback((store: RootState) => {
     threeStore.current = store;
   }, []);
 
@@ -68,7 +71,10 @@ const ShoeCustomizer = () => {
     const canvas = canvasWrapperRef.current.querySelector("canvas");
     if (!canvas) return "";
 
-    const { camera, gl, scene, controls } = threeStore.current;
+    const { camera, gl, scene } = threeStore.current;
+    // the Create canvas uses a perspective camera (it has a field of view)
+    if (!(camera instanceof THREE.PerspectiveCamera)) return "";
+    const controls = threeStore.current.controls as OrbitControlsImpl | null;
 
     const savedPos = camera.position.clone();
     const savedTarget = controls?.target?.clone();

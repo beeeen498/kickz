@@ -56,7 +56,7 @@ const FeaturedItems = () => {
       <div className={styles.sectionHeader}>
         <h2 className={styles.sectionTitle}>New Drops</h2>
         <p className={styles.sectionSubtitle}>
-          Fresh kicks just landed — don't sleep on these.
+          Fresh kicks just landed — don&apos;t sleep on these.
         </p>
       </div>
 
