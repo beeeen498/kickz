@@ -2,6 +2,19 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-11 — Store page and filters in the URL (#27)
+
+- Built:
+  - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values) and `storeQueryString` (values → URL, defaults left out), ready for Vitest (#19)
+  - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page)
+  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, the slider adds no history entries (33 tests)
+- Learned:
+  - `router.push` adds a Back step, `router.replace` doesn't: discrete choices push, continuous ones (a slider) replace
+  - Updating the URL is an async navigation: a controlled input reading the URL flickers back until it finishes; React 19 `useOptimistic` shows the new value meanwhile
+  - `useSearchParams` on a static page needs a `<Suspense>` boundary, or the production build fails (dev hides it)
+- Problems: [Back returned to page 1](DEBUG.md#2026-12-11--back-from-a-product-always-returned-to-store-page-1-27-pr-38)
+- Next: review, Ben's preview test, merge; the price slider has no accessible name (#9/#10)
+
 ## 2026-12-11 — ESLint and Prettier, lint errors to 0 (#18)
 
 - Built:
