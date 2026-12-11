@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, Suspense } from "react";
+import { useEffect, useMemo, useState, Suspense } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -55,29 +55,37 @@ const ModelLoaderR3F = () => {
   );
 };
 
-const withDoubleSide = (material: THREE.Material) => {
-  const copy = material.clone();
-  copy.side = THREE.DoubleSide;
-  return copy;
-};
-
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
   // useGLTF shares one cached scene per file with every viewer: work on a copy,
   // so this viewer never moves or restyles the shared one (#31)
-  const model = useMemo(() => {
-    const copy = scene.clone(true);
+  const { model, materials } = useMemo(() => {
+    const copy = scene.clone(true); // clones meshes, but they still share materials
+    // one copy per original material, so meshes that shared one still share it
+    const copies = new Map<THREE.Material, THREE.Material>();
+    const doubleSided = (material: THREE.Material) => {
+      let materialCopy = copies.get(material);
+      if (!materialCopy) {
+        materialCopy = material.clone();
+        // the negative scale below turns faces inside out: draw both sides
+        materialCopy.side = THREE.DoubleSide;
+        copies.set(material, materialCopy);
+      }
+      return materialCopy;
+    };
     copy.traverse((child) => {
       if (child instanceof THREE.Mesh) {
-        // the negative scale below turns faces inside out: draw both sides
         child.material = Array.isArray(child.material)
-          ? child.material.map((m) => withDoubleSide(m))
-          : withDoubleSide(child.material);
+          ? child.material.map(doubleSided)
+          : doubleSided(child.material);
       }
     });
-    return copy;
+    return { model: copy, materials: [...copies.values()] };
   }, [scene]);
+
+  // R3F does not dispose objects passed to <primitive>: free our copies on close
+  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
 
   // <Center> centers the model (after rotation and scale) before <Bounds> fits
   // the camera to it; centering in a useEffect ran too late on first open (#31)

@@ -5,8 +5,11 @@ import { test, expect, type Page } from "@playwright/test";
 // time it was opened, and only looked right after closing and reopening it.
 // We compare the 3D canvas on the first open with the canvas on reopen.
 
-const HERO_SHOES = ["Hawaii", "Jordan", "Dunk Low"];
+// hero shoe names (data/shoes.ts, heroOrder), used as image alt text
+const HERO_SHOES = ["HAWAII", "JORDAN", "DUNK LOW"];
 const MAX_DIFFERENT_PIXELS = 0.02; // 2%: room for anti-aliasing noise
+// a pixel counts as different when its R+G+B values differ by more than this
+const PIXEL_COLOR_TOLERANCE = 60;
 
 async function waitForHeroReady(page: Page) {
   await page.goto("/");
@@ -16,8 +19,10 @@ async function waitForHeroReady(page: Page) {
   );
 }
 
-async function openAndCapture(page: Page, index: number) {
-  const panel = page.locator('[class*="shoeItem"]').nth(index);
+async function openAndCapture(page: Page, name: string) {
+  // clicking the shoe image opens (and closes) its panel; finding it by name
+  // (its alt text) also checks that the right shoe is opened
+  const panel = page.locator("#hero").getByRole("img", { name, exact: true });
   await panel.click();
 
   const canvas = page.locator("canvas").first();
@@ -52,7 +57,7 @@ async function openAndCapture(page: Page, index: number) {
 // Done in the browser to avoid extra image libraries.
 async function differentPixelRatio(page: Page, a: Buffer, b: Buffer) {
   return page.evaluate(
-    async ([first, second]) => {
+    async ([first, second, tolerance]) => {
       const load = async (base64: string) => {
         const img = new Image();
         img.src = `data:image/png;base64,${base64}`;
@@ -72,22 +77,22 @@ async function differentPixelRatio(page: Page, a: Buffer, b: Buffer) {
           Math.abs(p1[i] - p2[i]) +
           Math.abs(p1[i + 1] - p2[i + 1]) +
           Math.abs(p1[i + 2] - p2[i + 2]);
-        if (delta > 60) different++;
+        if (delta > tolerance) different++;
       }
       return different / (p1.length / 4);
     },
-    [a.toString("base64"), b.toString("base64")],
+    [a.toString("base64"), b.toString("base64"), PIXEL_COLOR_TOLERANCE] as const,
   );
 }
 
-for (const [index, name] of HERO_SHOES.entries()) {
+for (const name of HERO_SHOES) {
   test(`hero ${name}: 3D model looks the same on first open and reopen`, async ({
     page,
   }, testInfo) => {
     await waitForHeroReady(page);
 
-    const firstOpen = await openAndCapture(page, index);
-    const reopen = await openAndCapture(page, index);
+    const firstOpen = await openAndCapture(page, name);
+    const reopen = await openAndCapture(page, name);
     // saved next to the results, so a failure can be seen, not only counted
     for (const [label, image] of [["first-open", firstOpen], ["reopen", reopen]] as const) {
       const path = testInfo.outputPath(`${label}.png`);

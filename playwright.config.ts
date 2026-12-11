@@ -8,7 +8,8 @@ export default defineConfig({
   timeout: 120_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
+  // no retries: a retry could hide a flaky return of a real bug
+  retries: 0,
   reporter: "list",
   use: {
     baseURL: `http://localhost:${PORT}`,
