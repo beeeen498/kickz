@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, Suspense, useEffect } from "react";
+import { useState, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { useGLTF, OrbitControls, Bounds } from "@react-three/drei";
+import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
 import { ShoeType } from "@/types";
-import { Html } from "@react-three/drei";
+import { useModelCopy, type NewMaterial } from "@/hooks/useModelCopy";
 import * as THREE from "three";
 import SizeGuide from "@/components/store/SizeGuide/SizeGuide";
 import AddToCartBtn from "@/components/shared/AddToCartBtn/AddToCartBtn";
@@ -48,34 +48,30 @@ const ModelLoaderR3F = () => {
 };
 
 // ─── 3D shoe model ───────────────────────────────────────
+// draw both sides, and soften models exported as pitch-dark metal
+const softenedCopy: NewMaterial = (original) => {
+  const material = original.clone();
+  material.side = THREE.DoubleSide;
+  if (material instanceof THREE.MeshStandardMaterial) {
+    material.roughness = 0.6;
+    material.metalness = 0.1;
+  }
+  return material;
+};
+
 const ShoeModel = ({ modelPath }: { modelPath: string }) => {
   const { scene } = useGLTF(modelPath);
+  // a copy: never move or restyle the cached scene the hero also shows (#32)
+  const model = useModelCopy(scene, softenedCopy);
 
-  useEffect(() => {
-    // Recenter model box
-    const box = new THREE.Box3().setFromObject(scene);
-    const center = box.getCenter(new THREE.Vector3());
-    scene.position.sub(center);
-
-    // Fix mesh materials and lighting response
-    scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.material.side = THREE.DoubleSide;
-
-        // Ensure materials receive and compute light correctly
-        if (child.material) {
-          child.material.needsUpdate = true;
-          // Soften roughness if model materials exported as pitch dark metallics
-          if ("roughness" in child.material) child.material.roughness = 0.6;
-          if ("metalness" in child.material) child.material.metalness = 0.1;
-        }
-      }
-    });
-  }, [scene]);
-
+  // <Center> centers before <Bounds> fits the camera (a useEffect ran too late
+  // on the first visit); precise={false} measures the same box as <Bounds>, so
+  // re-fits on scroll don't twitch (same fix as the hero, #31)
   return (
     <Bounds fit clip observe maxDuration={0}>
-      <primitive object={scene} />
+      <Center precise={false}>
+        <primitive object={model} />
+      </Center>
     </Bounds>
   );
 };
