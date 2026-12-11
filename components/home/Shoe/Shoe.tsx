@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, Suspense } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { useEffect, useState, Suspense } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { useGLTF, OrbitControls, Bounds, Center, Html } from "@react-three/drei";
-import * as THREE from "three";
 import { ShoeType } from "@/types/index";
+import { doubleSidedCopy, useModelCopy } from "@/hooks/useModelCopy";
+import ShowAfterCameraFit from "@/components/shared/ShowAfterCameraFit/ShowAfterCameraFit";
 import styles from "./Shoe.module.scss";
 
 interface ShoeModelProps {
@@ -55,61 +56,11 @@ const ModelLoaderR3F = () => {
   );
 };
 
-// drei <Bounds> moves the camera on the 2nd frame after fitting (even with
-// maxDuration={0}), so a new model's first frame was drawn from the starting
-// camera: a visible twitch. Keep the model hidden until the camera is in place.
-const FRAMES_UNTIL_CAMERA_FITTED = 2;
-
-const ShowAfterCameraFit = ({ children }: { children: React.ReactNode }) => {
-  const group = useRef<THREE.Group>(null);
-  const frames = useRef(0);
-
-  useFrame(() => {
-    if (!group.current || group.current.visible) return;
-    frames.current += 1;
-    if (frames.current >= FRAMES_UNTIL_CAMERA_FITTED) {
-      group.current.visible = true;
-    }
-  });
-
-  return (
-    <group ref={group} visible={false}>
-      {children}
-    </group>
-  );
-};
-
 const ShoeModel = ({ modelPath }: ShoeModelProps) => {
   const { scene } = useGLTF(modelPath);
 
-  // useGLTF shares one cached scene per file with every viewer: work on a copy,
-  // so this viewer never moves or restyles the shared one (#31)
-  const { model, materials } = useMemo(() => {
-    const copy = scene.clone(true); // clones meshes, but they still share materials
-    // one copy per original material, so meshes that shared one still share it
-    const copies = new Map<THREE.Material, THREE.Material>();
-    const doubleSided = (material: THREE.Material) => {
-      let materialCopy = copies.get(material);
-      if (!materialCopy) {
-        materialCopy = material.clone();
-        // the negative scale below turns faces inside out: draw both sides
-        materialCopy.side = THREE.DoubleSide;
-        copies.set(material, materialCopy);
-      }
-      return materialCopy;
-    };
-    copy.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.material = Array.isArray(child.material)
-          ? child.material.map(doubleSided)
-          : doubleSided(child.material);
-      }
-    });
-    return { model: copy, materials: [...copies.values()] };
-  }, [scene]);
-
-  // R3F does not dispose objects passed to <primitive>: free our copies on close
-  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
+  // double-sided: the negative scale below turns faces inside out
+  const model = useModelCopy(scene, doubleSidedCopy);
 
   // <Center> centers the model (after rotation and scale) before <Bounds> fits
   // the camera to it; centering in a useEffect ran too late on first open (#31).

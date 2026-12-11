@@ -4,9 +4,13 @@ const PORT = 3100;
 
 export default defineConfig({
   testDir: "./e2e",
-  // 3D scenes render on the CPU in headless browsers, so tests are slow
-  timeout: 120_000,
+  // 3D is drawn on the CPU (software WebGL): with several tests at once, the
+  // heaviest model test (open the Dunk Low twice) takes up to ~2 minutes
+  timeout: 180_000,
   fullyParallel: true,
+  // 2 at a time: each software-WebGL browser uses several CPU cores, and 4 at
+  // once overloaded an 8-core Mac (slowest test went from ~1 to over 4 minutes)
+  workers: 2,
   forbidOnly: !!process.env.CI,
   // no retries: a retry could hide a flaky return of a real bug
   retries: 0,

@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, Suspense } from "react";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
-import { useGLTF, OrbitControls, Html } from "@react-three/drei";
+import { useGLTF, OrbitControls, Html, Center } from "@react-three/drei";
 import { MeshPart } from "@/data/meshParts";
+import { useModelCopy, type MakeMaterial } from "@/hooks/useModelCopy";
 import * as THREE from "three";
 
 // ─── Props ───────────────────────────────────────────────
@@ -103,6 +104,15 @@ const ModelLoaderR3F = () => {
   );
 };
 
+// every part starts grey, with its own clean material
+const greyPart: MakeMaterial = () =>
+  new THREE.MeshStandardMaterial({
+    color: "#808080",
+    roughness: 0.5,
+    metalness: 0.1,
+    side: THREE.DoubleSide,
+  });
+
 // ─── 3D shoe model ───────────────────────────────────────
 const ShoeModel = ({
   meshParts,
@@ -110,35 +120,13 @@ const ShoeModel = ({
   highlightedPart,
 }: CustomizableShoeProps) => {
   const { scene } = useGLTF("/assets/3d-models/create-shoe/custom-shoe.glb");
-  const initialized = useRef(false);
-
-  // ─── Center model + set all meshes to grey on first load ──
-  useEffect(() => {
-    if (initialized.current) return;
-
-    // center the model
-    const box = new THREE.Box3().setFromObject(scene);
-    const center = box.getCenter(new THREE.Vector3());
-    scene.position.sub(center);
-
-    // set every mesh to grey with a clean material
-    scene.traverse((child) => {
-      if (child instanceof THREE.Mesh) {
-        child.material = new THREE.MeshStandardMaterial({
-          color: "#808080",
-          roughness: 0.5,
-          metalness: 0.1,
-          side: THREE.DoubleSide,
-        });
-      }
-    });
-
-    initialized.current = true;
-  }, [scene]);
+  // a copy with its own material per part: colors never leak between parts,
+  // or into the cached scene (#32)
+  const model = useModelCopy(scene, greyPart);
 
   // ─── Apply colors when meshParts change ────────────
   useEffect(() => {
-    scene.traverse((child) => {
+    model.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         const part = meshParts.find((p) => p.name === child.name);
         if (part) {
@@ -146,11 +134,11 @@ const ShoeModel = ({
         }
       }
     });
-  }, [scene, meshParts]);
+  }, [model, meshParts]);
 
   // ─── Highlight selected mesh ───────────────────────
   useEffect(() => {
-    scene.traverse((child) => {
+    model.traverse((child) => {
       if (child instanceof THREE.Mesh) {
         const part = meshParts.find((p) => p.name === child.name);
         if (!part) return;
@@ -165,12 +153,14 @@ const ShoeModel = ({
         }
       }
     });
-  }, [highlightedPart, scene, meshParts]);
+  }, [highlightedPart, model, meshParts]);
 
   return (
     <>
       <CameraAnimator selectedPart={selectedPart} meshParts={meshParts} />
-      <primitive object={scene} />
+      <Center precise={false}>
+        <primitive object={model} />
+      </Center>
     </>
   );
 };
