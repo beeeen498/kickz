@@ -20,6 +20,21 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Testing
+
+End-to-end tests use [Playwright](https://playwright.dev) in a real browser, against a production build (the config builds and starts the app on port 3100 by itself).
+
+```bash
+npx playwright install chromium   # first time only: downloads the browser
+npm run test:e2e                  # all e2e tests
+npx playwright test -g Jordan     # only tests whose name matches
+```
+
+- 3D tests render with software WebGL (no GPU needed), so they take ~20–30 s each
+- On failure, screenshots and a trace are saved in `test-results/`
+
+Unit tests (Vitest) are coming in #19.
+
 ## Scripts
 
 - `scripts/compress-models.sh model.glb [more.glb ...]`: compresses 3D models in place (WebP textures, then meshopt). Keeps the original if the result is not smaller. Why: [docs/decisions/0001](docs/decisions/0001-meshopt-for-3d-models.md)
