@@ -62,18 +62,9 @@ test("store: reload keeps the page and the filters", async ({ page }) => {
   await expect(page).toHaveURL(/brand=Nike&max=150/);
   await page.reload();
 
-  await page.getByRole("button", { name: "Filters" }).click();
+  // filters are active, so the panel is open without clicking "Filters"
   await expect(page.getByRole("checkbox", { name: "Nike" })).toBeChecked();
   await expect(page.locator('input[type="range"]')).toHaveValue("150");
-});
-
-test("store: Back undoes a brand filter", async ({ page }) => {
-  await page.goto("/store");
-  await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByRole("checkbox", { name: "Nike" }).check();
-  await expect(page).toHaveURL(/brand=Nike/);
-  await page.goBack();
-  await expect(page.getByRole("checkbox", { name: "Nike" })).not.toBeChecked();
 });
 
 test("store: invalid values in the URL fall back to safe defaults", async ({
@@ -89,32 +80,48 @@ test("store: invalid values in the URL fall back to safe defaults", async ({
   await expect(page.locator('a[href^="/store/"]').first()).toBeVisible();
 });
 
-test("store: one slider drag is one Back step", async ({ page }) => {
-  await page.goto("/store?page=2");
+test("store: filters add no Back steps; Back leaves the store", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.goto("/store");
   await page.getByRole("button", { name: "Filters" }).click();
-  const slider = page.locator('input[type="range"]');
   const historyBefore = await page.evaluate(() => history.length);
 
-  // drag from the right end (highest price) to the middle, like a person
+  await page.getByRole("checkbox", { name: "Nike" }).check();
+  await page.getByRole("checkbox", { name: "Puma" }).check();
+  // drag the price slider from the right end to the middle, like a person
+  const slider = page.locator('input[type="range"]');
   const box = (await slider.boundingBox())!;
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width - 2, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, y, { steps: 20 });
   await page.mouse.up();
+  await expect(page).toHaveURL(/brand=Nike&brand=Puma&max=\d+/);
 
-  await expect(slider).not.toHaveValue(String(maxPrice));
-  await expect(page).toHaveURL(/max=\d+/);
   expect(
     await page.evaluate(() => history.length),
-    "history entries after one drag",
-  ).toBe(historyBefore + 1);
-
-  // Back undoes the whole drag and returns to page 2
+    "history entries after filtering",
+  ).toBe(historyBefore);
   await page.goBack();
-  await expect(page).toHaveURL(/\/store\?page=2$/);
-  await expect(slider).toHaveValue(String(maxPrice));
-  await expect(pageButton(page, 2)).toHaveClass(/active/);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("store: page numbers are Back steps", async ({ page }) => {
+  await page.goto("/store");
+  await pageButton(page, 2).click();
+  await expect(page).toHaveURL(/page=2/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/store$/);
+  await expect(pageButton(page, 1)).toHaveClass(/active/);
+});
+
+test("store: the filter panel starts closed when no filter is active", async ({
+  page,
+}) => {
+  await page.goto("/store?page=2");
+  await expect(page.getByRole("checkbox", { name: "Nike" })).toHaveCount(0);
 });
 
 test("store: the first HTML already shows the store, before JavaScript runs", async ({

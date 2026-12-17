@@ -16,11 +16,13 @@ The store's page number and filters (brand, max price) lived only in React state
 
 Use the URL. `lib/storeQuery.ts` reads it (every value checked against the shop's data; unknown or out-of-range values fall back to the defaults) and writes it (defaults left out, brands sorted, so one set of filters is one URL).
 
-History: a brand click or a page change is one Back step (`router.push`). The price slider pushes on the first change of a drag or key press and replaces after that, so one drag is one Back step, not one per pixel.
+History (decided by Ben after testing the preview): **filters change the URL without a Back step** (`router.replace`), so after many filter changes Back still leaves the store in one press; **page numbers are Back steps** (`router.push`), like moving through a list. The first version pushed every filter change (the issue asked for "Back undoes a filter"), which made leaving the store take one Back press per change.
+
+The filter panel opens by itself when a filter is active (reload, shared link), so the visitor sees why fewer shoes are shown; whether it is open is not part of the URL.
 
 ## Consequences
 
-- Back, reload and shared links keep the page and filters
+- Back, reload and shared links keep the page and filters; Back does not undo a single filter (untick it instead)
 - `StoreGrid` must sit inside `<Suspense>` (Next requires it for `useSearchParams` on a static page); the fallback is a skeleton so the first HTML isn't empty
 - Changing the URL is an async navigation: `useOptimistic` shows a change at once, or a ticked box would untick for a moment
 - The scroll position on Back is not kept yet → #39

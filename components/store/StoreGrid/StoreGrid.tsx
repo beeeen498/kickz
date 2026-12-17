@@ -5,11 +5,11 @@ import {
   useEffect,
   useMemo,
   useOptimistic,
-  useRef,
   useState,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  hasActiveFilters,
   parseStoreQuery,
   storeLimits,
   storePage,
@@ -53,7 +53,6 @@ export const StoreGridSkeleton = () => (
 
 const StoreGrid = () => {
   const [loading, setLoading] = useState(true);
-  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // ─── Brief loading state for initial render ──────────
   useEffect(() => {
@@ -74,6 +73,11 @@ const StoreGrid = () => {
   // show the new values at once, or a ticked box would untick for a moment
   // and the price slider would jump back while dragging
   const [query, showQuery] = useOptimistic(urlQuery);
+  // open the filter panel when filters are already on (after a reload or from
+  // a shared link), so the visitor sees why fewer shoes are shown
+  const [filtersOpen, setFiltersOpen] = useState(() =>
+    hasActiveFilters(urlQuery, LIMITS),
+  );
   const { brands: selectedBrands, maxPrice: priceRange } = query;
   const { brands, minPrice, maxPrice } = LIMITS;
 
@@ -83,7 +87,8 @@ const StoreGrid = () => {
     totalPages,
   } = storePage(shoes, query);
 
-  // "push" adds a Back step; "replace" changes the URL without one
+  // "push" adds a Back step (page numbers); "replace" changes the URL without
+  // one (filters: Back leaves the store in one step, ADR 0002)
   const update = (changes: Partial<StoreQuery>, mode: "push" | "replace") => {
     const next = { ...query, ...changes };
     // scroll to top only when the page really changes
@@ -105,20 +110,12 @@ const StoreGrid = () => {
     const brands = selectedBrands.includes(brand)
       ? selectedBrands.filter((b) => b !== brand)
       : [...selectedBrands, brand];
-    update({ brands, page: 1 }, "push");
+    update({ brands, page: 1 }, "replace");
   };
 
   // ─── Price filter (back to page 1) ─────────────────
-  // one Back step per drag (or key press): the first change of a drag pushes,
-  // the rest replace, so Back undoes the whole drag, not one pixel
-  const sliderStartsNewStep = useRef(false);
-  const startSliderStep = () => {
-    sliderStartsNewStep.current = true;
-  };
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const mode = sliderStartsNewStep.current ? "push" : "replace";
-    sliderStartsNewStep.current = false;
-    update({ maxPrice: Number(e.target.value), page: 1 }, mode);
+    update({ maxPrice: Number(e.target.value), page: 1 }, "replace");
   };
 
   return (
@@ -166,8 +163,6 @@ const StoreGrid = () => {
                 min={minPrice}
                 max={maxPrice}
                 value={priceRange}
-                onPointerDown={startSliderStep}
-                onKeyDown={startSliderStep}
                 onChange={handlePriceChange}
                 className={styles.priceSlider}
               />

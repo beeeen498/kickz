@@ -7,9 +7,10 @@ What was done, session by session. Newest at the top.
 - Built:
   - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values), `storeQueryString` (values → URL, defaults left out, brands sorted), `storeLimits` and `storePage` (filtering and paging), ready for Vitest (#19); decision in `docs/decisions/0002-store-state-in-the-url.md`
   - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page) with a skeleton fallback, so the first HTML isn't empty
-  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters, Back undoes a brand filter, invalid URL values, one slider drag is one Back step, the first HTML shows the store (33 tests)
+  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters (panel opens by itself), filters add no Back steps, page numbers are Back steps, panel closed without filters, invalid URL values, the first HTML shows the store (34 tests)
+  - After Ben's preview test: filters no longer add Back steps (one Back leaves the store), and the filter panel opens when a filter is active; ADR 0002 updated
 - Learned:
-  - `router.push` adds a Back step, `router.replace` doesn't: discrete choices push; a slider pushes on the first change of a drag and replaces the rest, so Back undoes one whole drag
+  - `router.push` adds a Back step, `router.replace` doesn't. "Back undoes a filter" sounded right in the issue, but in use it meant one Back press per filter change: test the feel, not only the spec
   - Updating the URL is an async navigation: a controlled input reading the URL flickers back until it finishes; React 19 `useOptimistic` shows the new value meanwhile
   - `useSearchParams` on a static page needs a `<Suspense>` boundary, or the production build fails (dev hides it)
 - Problems: [Back returned to page 1](DEBUG.md#2026-12-11--back-from-a-product-always-returned-to-store-page-1-27-pr-38)

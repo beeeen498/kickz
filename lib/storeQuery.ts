@@ -45,6 +45,11 @@ export function parseStoreQuery(
   return { brands, maxPrice, page: page !== null && page >= 1 ? page : 1 };
 }
 
+/** True when a brand or a lower max price is chosen. */
+export function hasActiveFilters(query: StoreQuery, limits: StoreLimits) {
+  return query.brands.length > 0 || query.maxPrice !== limits.maxPrice;
+}
+
 /**
  * The query string for a store state, without default values ("" when all are
  * default). Brands are sorted, so the same filters always give the same URL.
