@@ -6,11 +6,13 @@ What was done, session by session. Newest at the top.
 
 - Built:
   - `components/store/StoreGrid/StoreGrid.tsx`: removed the fake 0.8 s loading state; the store shows its shoes at once
-  - e2e (`e2e/store.spec.ts`): Back from a product returns to the same scroll position, with that shoe in view (37 tests)
+  - e2e (`e2e/store.spec.ts`): Back from a product returns to the same scroll position, with that shoe in view, at desktop and phone size and on a slow phone (4x slower CPU) (39 tests); each fails on the old code
+  - After review: ADR 0002 updated; store tests find shoes by the `data-shoe-card` marker and check exact URLs
   - PR #38 (#27) merged before this; all 36 tests passed on the live site
 - Learned:
   - The browser restores the scroll position on Back by itself, if the page is as tall as before when it does
   - Measuring (log every `scrollTo` and the page height) beat guessing: the obvious suspect, the scroll-to-top calls, wasn't the cause
+  - A test must be able to fail: the first phone test used page 2, where the bug can't happen (5 shoes, fewer than the 6 placeholders), so it passed on the old code too. Running it on the old code caught that
 - Problems: [Back started at the top](DEBUG.md#2026-12-17--back-to-the-store-started-at-the-top-of-the-list-not-where-the-visitor-was-39)
 - Next: Ben's preview test, merge; then #7, #37 or #35
 

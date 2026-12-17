@@ -178,9 +178,7 @@ const StoreGrid = () => {
 
         {/* ─── Shoe grid ───────────────────────────── */}
         <div className={styles.grid}>
-          {/* the shoes are in the code, so they show at once: a fake loading
-              state made the page too short for Back to restore the scroll
-              position (#39) */}
+          {/* no loading state: a shorter page breaks scroll restore on Back (#39) */}
           {paginatedShoes.length > 0 ? (
             paginatedShoes.map((shoe) => <ShoeCard key={shoe.id} shoe={shoe} />)
           ) : (
