@@ -2,6 +2,17 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-17 — Hero shoe stays open on height-only resizes (#37)
+
+- Built:
+  - `components/home/Hero/Hero.tsx`: the hero resets an open shoe only when the window width changes
+  - e2e (`e2e/hero-resize.spec.ts`, tablet sideways 1024x768): height-only resize keeps the shoe open (failed before), width change still closes it (43 tests)
+  - PR #40 (#39) merged before this; all 41 tests passed on the live site
+- Learned:
+  - Phones fire `resize` when the address bar hides or shows: listen for width changes only when the layout depends on width
+- Problems: [Hero shoe closed on height changes](DEBUG.md#2026-12-17--an-open-hero-shoe-closed-when-only-the-window-height-changed-37)
+- Next: Ben's preview test, merge; #41 (hero shoes on phones: open them, or remove the dead phone code)
+
 ## 2026-12-17 — Back to the store keeps the scroll position (#39)
 
 - Built:
