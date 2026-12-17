@@ -116,6 +116,24 @@ describe("storePage", () => {
     expect(page2).toEqual({ items: [items[3]], page: 2, totalPages: 2 });
   });
 
+  it("keeps the last page", () => {
+    expect(storePage(items, { ...all, page: 2 }, 3).page).toBe(2);
+  });
+
+  it("includes a shoe priced exactly at the max price", () => {
+    const { items: shown } = storePage(items, { ...all, maxPrice: 150 });
+    expect(shown).toContainEqual({ brand: "Asics", price: 150 });
+  });
+
+  it("shows 12 shoes per page by default", () => {
+    const many = Array.from({ length: 13 }, () => ({
+      brand: "Nike",
+      price: 100,
+    }));
+    expect(storePage(many, all).items).toHaveLength(12);
+    expect(storePage(many, all).totalPages).toBe(2);
+  });
+
   it("shows page 1 for a page past the end", () => {
     const result = storePage(items, { ...all, page: 9 }, 3);
     expect(result.page).toBe(1);

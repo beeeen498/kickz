@@ -7,13 +7,14 @@ What was done, session by session. Newest at the top.
 - Built:
   - Vitest 5.1.2, `npm test` (`vitest run`), `vitest.config.mts` (`@/` alias; only `*.test.ts`, so `e2e/*.spec.ts` stay with Playwright)
   - `@types/node` 20 → 22, matching Node 22 (Vitest 5 needs it; the install failed with ERESOLVE before)
-  - 76 unit tests in ~0.3 s: `lib/storeQuery.test.ts` (URL parsing and fallbacks, sorted query string, filtering, paging), `lib/checkoutValidation.test.ts` (formatting, card brands and range edges, expiry with a fixed "today"), `store/useCartStore.test.ts` (add, merge, quantity, remove, clear, drawer, totals)
+  - 82 unit tests in ~0.3 s: `lib/storeQuery.test.ts` (URL parsing and fallbacks, sorted query string, filtering, paging), `lib/checkoutValidation.test.ts` (formatting, card brands and range edges, expiry with a fixed "today"), `store/useCartStore.test.ts` (add, merge, quantity, negative and missing lines, remove, clear, drawer, totals), `store/useCartStore.persist.test.ts` (only the items are saved, with an in-memory stand-in for the browser's storage)
   - `cartCount` and `cartTotal` in `store/useCartStore.ts`, used by both cart icons, the cart drawer and the order summary (the same sums were written in 4 places)
   - README "Testing" and the pre-PR checks include `npm test`
 - Learned:
   - A test that depends on today's date breaks on its own one day: pass a fixed date in instead
   - Fix ERESOLVE at the cause (here an outdated `@types/node`), never with `--force`
   - A `.ts` config with `import` is read as CommonJS in this project; `.mts` makes it an ES module (Vite warned)
+  - zustand's `persist` reads `window.localStorage` and switches itself off without it: in Node, a test of what's saved needs a stand-in `window`
 - Next: review, merge; #41 (remove the unused phone code in the hero); #21 (CI: lint, typecheck, unit and e2e tests on every PR)
 
 ## 2026-12-17 — Live test runs keep their results; flaky store test (#44)

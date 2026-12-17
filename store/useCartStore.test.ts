@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { shoes } from "@/data/shoes";
 import useCartStore, { cartCount, cartTotal } from "./useCartStore";
 
-const [hawaii, jordan] = shoes;
+// looked up by id, so the names stay right if the shop's order changes
+const shoe = (id: string) => {
+  const found = shoes.find((s) => s.id === id);
+  if (!found) throw new Error(`No shoe with id "${id}" in data/shoes`);
+  return found;
+};
+const hawaii = shoe("hawaii");
+const jordan = shoe("air-jordan");
 const cart = () => useCartStore.getState();
 const lines = () =>
   cart().items.map(({ shoe, size, quantity }) => [shoe.id, size, quantity]);
@@ -77,5 +84,20 @@ describe("cart totals", () => {
   it("are 0 for an empty cart", () => {
     expect(cartCount([])).toBe(0);
     expect(cartTotal([])).toBe(0);
+  });
+});
+
+describe("cart edge cases", () => {
+  it("removes a line when the quantity goes below 0 too", () => {
+    cart().addItem(hawaii, 42);
+    cart().updateQuantity(hawaii.id, 42, -1);
+    expect(cart().items).toEqual([]);
+  });
+
+  it("does nothing for a line that isn't in the cart", () => {
+    cart().addItem(hawaii, 42);
+    cart().updateQuantity(hawaii.id, 43, 5);
+    cart().removeItem(jordan.id, 42);
+    expect(lines()).toEqual([[hawaii.id, 42, 1]]);
   });
 });

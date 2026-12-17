@@ -45,7 +45,7 @@ Each live run keeps its results in its own folder, `test-results-live/<date>_<ti
 Unit tests use [Vitest](https://vitest.dev) for plain logic, with no browser: the store filters (`lib/storeQuery.ts`), the checkout rules (`lib/checkoutValidation.ts`) and the cart (`store/useCartStore.ts`). Each lives next to its code as `*.test.ts`; Playwright's `e2e/*.spec.ts` are separate.
 
 ```bash
-npm test                  # all unit tests, once (~1 s)
+npm test                  # all unit tests, once (under 1 s)
 npx vitest                # watch mode: reruns on every save
 npx vitest run storeQuery # only files whose name matches
 ```
