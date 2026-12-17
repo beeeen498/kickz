@@ -9,6 +9,15 @@ export interface CartItem {
   quantity: number;
 }
 
+// ─── Totals (one place for the cart icons, drawer and checkout) ──
+/** How many shoes are in the cart, counting quantities. */
+export const cartCount = (items: readonly CartItem[]) =>
+  items.reduce((sum, item) => sum + item.quantity, 0);
+
+/** The price of everything in the cart. */
+export const cartTotal = (items: readonly CartItem[]) =>
+  items.reduce((sum, item) => sum + item.shoe.price * item.quantity, 0);
+
 // ─── Store shape ─────────────────────────────────────────
 interface CartState {
   items: CartItem[];

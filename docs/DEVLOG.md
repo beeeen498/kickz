@@ -2,6 +2,20 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-17 — Unit tests with Vitest (#19)
+
+- Built:
+  - Vitest 5.1.2, `npm test` (`vitest run`), `vitest.config.mts` (`@/` alias; only `*.test.ts`, so `e2e/*.spec.ts` stay with Playwright)
+  - `@types/node` 20 → 22, matching Node 22 (Vitest 5 needs it; the install failed with ERESOLVE before)
+  - 76 unit tests in ~0.3 s: `lib/storeQuery.test.ts` (URL parsing and fallbacks, sorted query string, filtering, paging), `lib/checkoutValidation.test.ts` (formatting, card brands and range edges, expiry with a fixed "today"), `store/useCartStore.test.ts` (add, merge, quantity, remove, clear, drawer, totals)
+  - `cartCount` and `cartTotal` in `store/useCartStore.ts`, used by both cart icons, the cart drawer and the order summary (the same sums were written in 4 places)
+  - README "Testing" and the pre-PR checks include `npm test`
+- Learned:
+  - A test that depends on today's date breaks on its own one day: pass a fixed date in instead
+  - Fix ERESOLVE at the cause (here an outdated `@types/node`), never with `--force`
+  - A `.ts` config with `import` is read as CommonJS in this project; `.mts` makes it an ES module (Vite warned)
+- Next: review, merge; #41 (remove the unused phone code in the hero); #21 (CI: lint, typecheck, unit and e2e tests on every PR)
+
 ## 2026-12-17 — Live test runs keep their results; flaky store test (#44)
 
 - Built:

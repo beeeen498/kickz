@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { shoes } from "@/data/shoes";
-import useCartStore from "./useCartStore";
+import useCartStore, { cartCount, cartTotal } from "./useCartStore";
 
 const [hawaii, jordan] = shoes;
 const cart = () => useCartStore.getState();
@@ -62,5 +62,20 @@ describe("cart", () => {
     expect(cart().isOpen).toBe(false);
     cart().toggleCart();
     expect(cart().isOpen).toBe(true);
+  });
+});
+
+describe("cart totals", () => {
+  it("count quantities and add up prices", () => {
+    cart().addItem(hawaii, 42);
+    cart().addItem(hawaii, 42);
+    cart().addItem(jordan, 44);
+    expect(cartCount(cart().items)).toBe(3);
+    expect(cartTotal(cart().items)).toBe(hawaii.price * 2 + jordan.price);
+  });
+
+  it("are 0 for an empty cart", () => {
+    expect(cartCount([])).toBe(0);
+    expect(cartTotal([])).toBe(0);
   });
 });
