@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
 import { FaCcAmex, FaCcMastercard, FaCcVisa } from "react-icons/fa";
 import useCartStore from "@/store/useCartStore";
@@ -19,17 +19,24 @@ import {
 } from "@/lib/checkoutValidation";
 import styles from "./CheckoutForm.module.scss";
 
-/** The card brand's icon, named for screen readers. */
-const CardBrandIcon = ({ brand }: { brand: CardBrand }) => {
-  const props = {
-    role: "img",
-    "aria-label": CARD_BRAND_NAMES[brand],
-    className: styles.brandIcon,
-  };
-  if (brand === "visa") return <FaCcVisa {...props} />;
-  if (brand === "mastercard") return <FaCcMastercard {...props} />;
-  return <FaCcAmex {...props} />;
+// a function per brand (not a component picked while drawing, which React's
+// rules forbid)
+const BRAND_ICONS: Record<
+  CardBrand,
+  (props: SVGProps<SVGSVGElement>) => ReactNode
+> = {
+  visa: (props) => <FaCcVisa {...props} />,
+  mastercard: (props) => <FaCcMastercard {...props} />,
+  amex: (props) => <FaCcAmex {...props} />,
 };
+
+const PAYMENT_METHODS = [
+  { id: "card", label: "Card" },
+  { id: "paypal", label: "PayPal" },
+  { id: "gpay", label: "Google Pay" },
+  { id: "applepay", label: "Apple Pay" },
+] as const;
+type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 const EMPTY: CheckoutFields = {
   name: "",
@@ -44,7 +51,7 @@ const EMPTY: CheckoutFields = {
 };
 
 // card fields are formatted while typing (#7)
-const FORMAT: Partial<Record<CheckoutField, (value: string) => string>> = {
+const FORMATTERS: Partial<Record<CheckoutField, (value: string) => string>> = {
   number: formatCardNumber,
   expiry: formatExpiry,
   cvv: formatCvv,
@@ -126,20 +133,17 @@ const CheckoutForm = () => {
   const showToast = useToastStore((state) => state.showToast);
 
   const [fields, setFields] = useState<CheckoutFields>(EMPTY);
-  const [paymentMethod, setPaymentMethod] = useState("card");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    PAYMENT_METHODS[0],
+  );
   // errors show after the first "Place Order", then update while typing
   const [submitted, setSubmitted] = useState(false);
 
-  const payWithCard = paymentMethod === "card";
+  const payWithCard = paymentMethod.id === "card";
   const errors = submitted ? validateCheckout(fields, payWithCard) : {};
 
-  // ─── Payment shows once every shipping field has something ─
-  const shippingComplete = (
-    ["name", "email", "address", "city", "zip", "country"] as const
-  ).every((field) => fields[field].trim() !== "");
-
   const handleChange = (name: CheckoutField, value: string) => {
-    const format = FORMAT[name];
+    const format = FORMATTERS[name];
     setFields((prev) => ({ ...prev, [name]: format ? format(value) : value }));
   };
 
@@ -159,7 +163,7 @@ const CheckoutForm = () => {
     router.push("/");
   };
 
-  const field = (name: CheckoutField) => ({
+  const fieldProps = (name: CheckoutField) => ({
     name,
     value: fields[name],
     error: errors[name],
@@ -176,32 +180,36 @@ const CheckoutForm = () => {
         <h2 className={styles.heading}>Shipping Information</h2>
 
         <div className={styles.fields}>
-          <Field {...field("name")} label="Full name" autoComplete="name" />
           <Field
-            {...field("email")}
+            {...fieldProps("name")}
+            label="Full name"
+            autoComplete="name"
+          />
+          <Field
+            {...fieldProps("email")}
             label="Email"
             type="email"
             inputMode="email"
             autoComplete="email"
           />
           <Field
-            {...field("address")}
+            {...fieldProps("address")}
             label="Address"
             autoComplete="street-address"
             full
           />
           <Field
-            {...field("city")}
+            {...fieldProps("city")}
             label="City"
             autoComplete="address-level2"
           />
           <Field
-            {...field("zip")}
+            {...fieldProps("zip")}
             label="ZIP code"
             autoComplete="postal-code"
           />
           <Field
-            {...field("country")}
+            {...fieldProps("country")}
             label="Country"
             autoComplete="country-name"
             full
@@ -209,85 +217,80 @@ const CheckoutForm = () => {
         </div>
       </section>
 
-      {/* ─── Payment section (only shows after shipping) ── */}
-      {shippingComplete && (
-        <section className={styles.section}>
-          <h2 className={styles.heading}>Payment</h2>
+      {/* ─── Payment section ───────────────────────────── */}
+      <section className={styles.section}>
+        <h2 className={styles.heading}>Payment</h2>
 
-          {/* ─── Payment method tabs ───────────────────── */}
-          <div className={styles.methods}>
-            {["card", "paypal", "gpay", "applepay"].map((method) => (
-              <button
-                key={method}
-                type="button"
-                className={`${styles.methodBtn} ${
-                  paymentMethod === method ? styles.methodActive : ""
-                }`}
-                onClick={() => setPaymentMethod(method)}
-              >
-                {method === "card" && "Card"}
-                {method === "paypal" && "PayPal"}
-                {method === "gpay" && "Google Pay"}
-                {method === "applepay" && "Apple Pay"}
-              </button>
-            ))}
+        {/* ─── Payment method tabs ───────────────────── */}
+        <div className={styles.methods}>
+          {PAYMENT_METHODS.map((method) => (
+            <button
+              key={method.id}
+              type="button"
+              aria-pressed={paymentMethod.id === method.id}
+              className={`${styles.methodBtn} ${
+                paymentMethod.id === method.id ? styles.methodActive : ""
+              }`}
+              onClick={() => setPaymentMethod(method)}
+            >
+              {method.label}
+            </button>
+          ))}
+        </div>
+
+        {/* ─── Card fields (only for card method) ────── */}
+        {payWithCard && (
+          <div className={styles.fields}>
+            <Field
+              {...fieldProps("number")}
+              label="Card number"
+              inputMode="numeric"
+              autoComplete="cc-number"
+              placeholder="1234 5678 9012 3456"
+              hint="Demo: any card number works"
+              full
+            >
+              {brand &&
+                BRAND_ICONS[brand]({
+                  role: "img",
+                  "aria-label": CARD_BRAND_NAMES[brand],
+                  className: styles.brandIcon,
+                })}
+            </Field>
+            <Field
+              {...fieldProps("expiry")}
+              label="Expiry (MM / YY)"
+              inputMode="numeric"
+              autoComplete="cc-exp"
+              placeholder="MM / YY"
+            />
+            <Field
+              {...fieldProps("cvv")}
+              label="CVV"
+              inputMode="numeric"
+              autoComplete="cc-csc"
+              placeholder="123"
+            />
           </div>
+        )}
 
-          {/* ─── Card fields (only for card method) ────── */}
-          {payWithCard && (
-            <div className={styles.fields}>
-              <Field
-                {...field("number")}
-                label="Card number"
-                inputMode="numeric"
-                autoComplete="cc-number"
-                placeholder="1234 5678 9012 3456"
-                hint="Demo: any card number works"
-                full
-              >
-                {brand && <CardBrandIcon brand={brand} />}
-              </Field>
-              <Field
-                {...field("expiry")}
-                label="Expiry (MM / YY)"
-                inputMode="numeric"
-                autoComplete="cc-exp"
-                placeholder="MM / YY"
-              />
-              <Field
-                {...field("cvv")}
-                label="CVV"
-                inputMode="numeric"
-                autoComplete="cc-csc"
-                placeholder="123"
-              />
-            </div>
-          )}
-
-          {/* ─── Mock message for other methods ─────────── */}
-          {!payWithCard && (
-            <p className={styles.mockMsg}>
-              You will be redirected to{" "}
-              {paymentMethod === "paypal"
-                ? "PayPal"
-                : paymentMethod === "gpay"
-                  ? "Google Pay"
-                  : "Apple Pay"}{" "}
-              to complete payment.
-            </p>
-          )}
-
-          {/* ─── Place order button ────────────────────── */}
-          <button type="submit" className={styles.placeOrderBtn}>
-            Place Order
-          </button>
-
-          {/* ─── Demo notice ───────────────────────────── */}
-          <p className={styles.demoNotice}>
-            This is a demo — no real payments are processed.
+        {/* ─── Mock message for other methods ─────────── */}
+        {!payWithCard && (
+          <p className={styles.mockMsg}>
+            You will be redirected to {paymentMethod.label} to complete payment.
           </p>
-        </section>
-      )}
+        )}
+
+        {/* ─── Place order button ────────────────────── */}
+        <button type="submit" className={styles.placeOrderBtn}>
+          Place Order
+        </button>
+
+        {/* ─── Demo notice ───────────────────────────── */}
+        <p className={styles.demoNotice}>
+          This is a demo — no real payments are processed.
+        </p>
+      </section>
     </form>
   );
 };

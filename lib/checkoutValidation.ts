@@ -17,24 +17,30 @@ export interface CheckoutFields {
 }
 
 export type CheckoutField = keyof CheckoutFields;
-export type CheckoutErrors = Partial<Record<CheckoutField, string>>;
+type CheckoutErrors = Partial<Record<CheckoutField, string>>;
 
-/** Form order: the cursor goes to the first field with an error. */
-export const CHECKOUT_FIELDS: readonly CheckoutField[] = [
+const SHIPPING_FIELDS = [
   "name",
   "email",
   "address",
   "city",
   "zip",
   "country",
+] as const satisfies readonly CheckoutField[];
+
+const CARD_FIELDS = [
   "number",
   "expiry",
   "cvv",
+] as const satisfies readonly CheckoutField[];
+
+/** Form order: the cursor goes to the first field with an error. */
+const CHECKOUT_FIELDS: readonly CheckoutField[] = [
+  ...SHIPPING_FIELDS,
+  ...CARD_FIELDS,
 ];
 
-const CARD_FIELDS: readonly CheckoutField[] = ["number", "expiry", "cvv"];
-
-export const CHECKOUT_MESSAGES = {
+const CHECKOUT_MESSAGES = {
   required: "Required",
   email: "Enter an email like name@example.com",
   cardNumber: "Card number needs 13–19 digits",
@@ -114,9 +120,7 @@ export function validateCheckout(
   today = new Date(),
 ): CheckoutErrors {
   const errors: CheckoutErrors = {};
-  const checked = payWithCard
-    ? CHECKOUT_FIELDS
-    : CHECKOUT_FIELDS.filter((field) => !CARD_FIELDS.includes(field));
+  const checked = payWithCard ? CHECKOUT_FIELDS : SHIPPING_FIELDS;
 
   for (const field of checked)
     if (fields[field].trim() === "") errors[field] = CHECKOUT_MESSAGES.required;
@@ -128,14 +132,13 @@ export function validateCheckout(
     const digits = digitsOnly(fields.number).length;
     if (!errors.number && (digits < 13 || digits > 19))
       errors.number = CHECKOUT_MESSAGES.cardNumber;
-    if (!errors.expiry) errors.expiry = expiryError(fields.expiry, today);
+    const expiry = errors.expiry
+      ? undefined
+      : expiryError(fields.expiry, today);
+    if (expiry) errors.expiry = expiry;
     if (!errors.cvv && !/^\d{3,4}$/.test(fields.cvv))
       errors.cvv = CHECKOUT_MESSAGES.cvv;
   }
-
-  // drop fields whose check passed (left as undefined above)
-  for (const field of CHECKOUT_FIELDS)
-    if (errors[field] === undefined) delete errors[field];
   return errors;
 }
 

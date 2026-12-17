@@ -112,3 +112,58 @@ test("checkout: card number and expiry are formatted while typing; brand shown",
   await expiry.pressSequentially(`12${NEXT_YEAR}`);
   await expect(expiry).toHaveValue(`12 / ${NEXT_YEAR}`);
 });
+
+test("checkout: Enter with a shipping field missing shows its error", async ({
+  page,
+}) => {
+  await goToCheckoutWithAShoe(page);
+  await fillShipping(page);
+  await page.getByLabel("Full name").fill("");
+  await page.getByLabel("Email").press("Enter");
+
+  await expectNoOrder(page);
+  const name = page.getByLabel("Full name");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toBeFocused();
+});
+
+test("checkout: paying with PayPal ignores the card fields", async ({
+  page,
+}) => {
+  await goToCheckoutWithAShoe(page);
+  await fillShipping(page);
+  const card = page.getByRole("button", { name: "Card", exact: true });
+  const payPal = page.getByRole("button", { name: "PayPal" });
+  // screen readers hear which method is chosen
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await payPal.click();
+  await expect(payPal).toHaveAttribute("aria-pressed", "true");
+  await expect(card).toHaveAttribute("aria-pressed", "false");
+
+  await placeOrder(page);
+  await expect(page.getByText("Order placed!")).toBeVisible();
+});
+
+for (const [size, viewport] of [
+  ["desktop", { width: 1400, height: 900 }],
+  ["phone", { width: 390, height: 844 }],
+] as const) {
+  test(`checkout: every field and button has a name, and an order works (${size})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await goToCheckoutWithAShoe(page);
+    const form = page.locator("form");
+    const controls = form.locator("input, button");
+    expect(await controls.count()).toBeGreaterThan(10);
+    for (const control of await controls.all())
+      await expect(control).toHaveAccessibleName(/\S/);
+
+    await fillShipping(page);
+    await page.getByLabel("Card number").fill("1234 5678 9012 3456");
+    await page.getByLabel("Expiry (MM / YY)").fill(`12 / ${NEXT_YEAR}`);
+    await page.getByLabel("CVV").fill("123");
+    await placeOrder(page);
+    await expect(page.getByText("Order placed!")).toBeVisible();
+  });
+}
