@@ -4,6 +4,12 @@ import Link from "next/link";
 import { ShoeType } from "@/types";
 import styles from "./ShoeCard.module.scss";
 
+// every card image is an 810x810 square (checked by e2e/store.spec.ts).
+// Giving the size up front lets the browser lay the card out at full height
+// before the image is drawn: Back restores the scroll position only if the
+// page is already as tall as before (#39)
+export const CARD_IMAGE_SIZE = 810;
+
 interface ShoeCardProps {
   shoe: ShoeType;
   className?: string;
@@ -19,7 +25,13 @@ const ShoeCard = ({ shoe, className = "" }: ShoeCardProps) => {
       {" "}
       {/* ─── Image ─────────────────────────────────── */}
       <div className={styles.cardImageWrapper}>
-        <img src={shoe.img} alt={shoe.name} className={styles.cardImage} />
+        <img
+          src={shoe.img}
+          alt={shoe.name}
+          width={CARD_IMAGE_SIZE}
+          height={CARD_IMAGE_SIZE}
+          className={styles.cardImage}
+        />
       </div>
       {/* ─── Name & price ──────────────────────────── */}
       <div className={styles.cardInfo}>
