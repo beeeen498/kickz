@@ -6,8 +6,9 @@ Solved bugs and what they taught me. Newest at the top.
 
 - Symptom: after merging PR #43, 1 of 54 tests failed against the live site; 3 reruns passed, and Ben couldn't make it happen by hand (3 fast Back presses after the slider, always back on the home page)
 - Error: `expect(page).toHaveURL(expected) failed` after `page.goBack()`; where the page landed is unknown: the rerun cleared `test-results/`, trace included
-- Cause (likely, not confirmed): the test pressed Back once the URL had _any_ `max=`, which is true after the first step of the slider drag, while later URL updates (each a moment after its change) were still on their way. The old test then passed 30/30 on the live site too, so the failure is rare (about 1 in 70 runs)
+- Cause (likely, not confirmed): the test pressed Back once the URL had _any_ `max=`, which is true after the first step of the slider drag, while later URL updates (each a moment after its change) were still on their way. The old test then passed 30/30 on the live site too, so the failure is rare (1 in 34 live runs of the old test)
 - Fix: the test waits for the slider's final value in the URL before pressing Back (30/30 locally and live). `npm run test:e2e:live` (`scripts/test-live.sh`) keeps each live run's results in its own dated folder, so a rerun can't delete a failure's trace again
+- Not ruled out: a real race when a visitor presses Back very quickly after a filter change; the fixed test waits for the final URL, so it no longer checks that case → #46
 - Lesson: before rerunning a failed test, keep its results: the trace was recorded and then deleted by the rerun. If this test fails again, reopen #44 with the trace
 
 ## 2026-12-17 — Checkout placed an order with empty or nonsense details (#7)

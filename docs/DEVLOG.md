@@ -12,7 +12,7 @@ What was done, session by session. Newest at the top.
   - Playwright clears its results folder at the start of every run: a rerun deletes the trace of the failure you wanted to look at
   - A rare failure can't be ruled out by a few tries, by hand or by a script; a test that waits for the exact final state can't press too early
 - Problems: [Store test failed once on live](DEBUG.md#2026-12-17--store-test-back-leaves-the-store-failed-once-on-the-live-site-44)
-- Next: merge; #19 (Vitest); #41 (hero shoes on phones)
+- Next: merge; #19 (Vitest); #41 (hero shoes on phones); #46 (can a very fast Back after a filter change land back in the store? low priority)
 
 ## 2026-12-17 — Checkout form: checks, labels, card formatting (#7)
 

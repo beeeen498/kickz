@@ -8,5 +8,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 out="test-results-live/$(date +%Y-%m-%d_%H-%M-%S)"
-echo "Results of failed tests: $out"
+echo "Screenshots and traces of any failed test go to: $out"
 npx playwright test -c playwright.live.config.ts --output "$out" "$@"
