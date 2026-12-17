@@ -2,6 +2,14 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-17 — Back to the store started at the top of the list, not where the visitor was (#39)
+
+- Symptom: store → scroll down to a shoe → open it → Back: the right store page, but scrolled near the top; the shoe was out of view
+- Error: no error; the e2e test measured 906 px before and 580 px after Back
+- Cause: the store always showed 6 placeholder cards for 0.8 s (a fake loading state: the shoes are in the code). On Back the page was only 1480 px tall, so in a 900 px window the browser could restore at most 580 px. Found by logging every `scrollTo` call and the page height after Back. The two `scrollTo(0, 0)` calls run before the browser's restore, so they didn't matter; shortening the wait to 0 didn't help either (the first frame still drew placeholders)
+- Fix: removed the fake loading state, so the shoes show at once (Ben's choice); the skeleton stays only as the Suspense fallback in the first HTML
+- Lesson: the browser restores scroll on Back by itself, but only if the page is already as tall as before. Fake loading states take that away; measure before guessing (the scroll-to-top calls looked guilty and weren't)
+
 ## 2026-12-11 — Back from a product always returned to store page 1 (#27, PR #38)
 
 - Symptom: on `/store` page 2, open a product, press Back: the store showed page 1 again (reported by Ben while testing PR #30). Reload or a shared link also lost the filters

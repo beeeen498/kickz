@@ -160,3 +160,26 @@ test("store: no 'Clear filters' button without filters", async ({ page }) => {
     0,
   );
 });
+
+// #39: Back from a product returns to where the visitor was scrolled
+test("store: Back from a product returns to the same scroll position", async ({
+  page,
+}) => {
+  await page.goto("/store");
+  // the last shoe on the page, far below the top
+  const lastShoe = page.locator('section a[href^="/store/"]').last();
+  await lastShoe.scrollIntoViewIfNeeded();
+  const shoeUrl = await lastShoe.getAttribute("href");
+  const scrolledTo = await page.evaluate(() => window.scrollY);
+  expect(scrolledTo, "scrolled down to the last shoe").toBeGreaterThan(300);
+
+  await lastShoe.click();
+  await expect(page).toHaveURL(new RegExp(`${shoeUrl}$`));
+  await page.goBack();
+
+  await expect(page.locator(`a[href="${shoeUrl}"]`)).toBeInViewport();
+  // the browser may round, so allow a little difference
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(scrolledTo - 50);
+});
