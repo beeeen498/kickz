@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  startTransition,
-  useEffect,
-  useMemo,
-  useOptimistic,
-  useState,
-} from "react";
+import { startTransition, useMemo, useOptimistic, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   hasActiveFilters,
@@ -52,14 +46,6 @@ export const StoreGridSkeleton = () => (
 );
 
 const StoreGrid = () => {
-  const [loading, setLoading] = useState(true);
-
-  // ─── Brief loading state for initial render ──────────
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 800);
-    return () => clearTimeout(timer);
-  }, []);
-
   // ─── Page and filters come from the URL (#27) ───────
   // so Back, reload and shared links keep them
   const searchParams = useSearchParams();
@@ -192,9 +178,8 @@ const StoreGrid = () => {
 
         {/* ─── Shoe grid ───────────────────────────── */}
         <div className={styles.grid}>
-          {loading ? (
-            <SkeletonCards />
-          ) : paginatedShoes.length > 0 ? (
+          {/* no loading state: a shorter page breaks scroll restore on Back (#39) */}
+          {paginatedShoes.length > 0 ? (
             paginatedShoes.map((shoe) => <ShoeCard key={shoe.id} shoe={shoe} />)
           ) : (
             <p className={styles.noResults}>No shoes match your filters.</p>
@@ -203,7 +188,7 @@ const StoreGrid = () => {
       </div>
 
       {/* ─── Pagination ──────────────────────────── */}
-      {!loading && totalPages > 1 && (
+      {totalPages > 1 && (
         <div className={styles.pagination}>
           <button
             className={styles.pageBtn}

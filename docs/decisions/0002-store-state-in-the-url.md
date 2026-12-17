@@ -25,4 +25,4 @@ The filter panel opens by itself when a filter is active (reload, shared link), 
 - Back, reload and shared links keep the page and filters; Back does not undo a single filter (untick it instead)
 - `StoreGrid` must sit inside `<Suspense>` (Next requires it for `useSearchParams` on a static page); the fallback is a skeleton so the first HTML isn't empty
 - Changing the URL is an async navigation: `useOptimistic` shows a change at once, or a ticked box would untick for a moment
-- The scroll position on Back is not kept yet → #39
+- The scroll position on Back: kept since #39 (2026-12-17), by removing the store's fake loading state and giving card images their size; the browser restores it only if the page is already as tall as before. If the shoes ever load from a server, placeholders must be exactly as tall as the real cards

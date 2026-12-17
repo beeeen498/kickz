@@ -2,6 +2,21 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-17 — Back to the store keeps the scroll position (#39)
+
+- Built:
+  - `components/store/StoreGrid/StoreGrid.tsx`: removed the fake 0.8 s loading state; the store shows its shoes at once
+  - e2e (`e2e/store.spec.ts`): Back from a product returns to the same scroll position, with that shoe in view, at desktop and phone size and on a slow phone (4x slower CPU) (39 tests); each fails on the old code
+  - After review: ADR 0002 updated; store tests find shoes by the `data-shoe-card` marker and check exact URLs
+  - After Ben's preview test (Back landed in the middle in a big window): `components/shared/ShoeCard/ShoeCard.tsx` gives the card image its size (810x810), so cards are full height before the images are drawn; the scroll tests scroll the last row to the top, stay on the product a moment, and run in a 1920x1080 window too; a test checks every card image is 810x810 (41 tests)
+  - PR #38 (#27) merged before this; all 36 tests passed on the live site
+- Learned:
+  - The browser restores the scroll position on Back by itself, if the page is as tall as before when it does; an image without `width`/`height` counts as 0 px tall until it is drawn
+  - Measuring (log every `scrollTo` and the page height) beat guessing: the obvious suspect, the scroll-to-top calls, wasn't the cause
+  - A test must be able to fail: the first phone test used page 2, where the bug can't happen (5 shoes, fewer than the 6 placeholders), so it passed on the old code too. Running it on the old code caught that
+- Problems: [Back started at the top](DEBUG.md#2026-12-17--back-to-the-store-started-at-the-top-of-the-list-not-where-the-visitor-was-39)
+- Next: Ben's preview test, merge; then #7, #37 or #35
+
 ## 2026-12-11 — Store page and filters in the URL (#27)
 
 - Built:
