@@ -108,7 +108,14 @@ test("store: filters add no Back steps; Back leaves the store", async ({
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, y, { steps: 20 });
   await page.mouse.up();
-  await expect(page).toHaveURL(/brand=Nike&brand=Puma&max=\d+/);
+  // wait for the slider's final value in the URL: the URL updates a moment
+  // after each change, and any "max=" is already there after the first step
+  // of the drag (#44: Back pressed before the last update made this flaky)
+  const finalMax = await slider.inputValue();
+  expect(Number(finalMax)).toBeLessThan(maxPrice);
+  await expect(page).toHaveURL(
+    new RegExp(`brand=Nike&brand=Puma&max=${finalMax}$`),
+  );
 
   expect(
     await page.evaluate(() => history.length),
