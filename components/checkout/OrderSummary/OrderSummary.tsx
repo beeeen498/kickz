@@ -1,6 +1,6 @@
 "use client";
 
-import useCartStore from "@/store/useCartStore";
+import useCartStore, { cartTotal } from "@/store/useCartStore";
 import styles from "./OrderSummary.module.scss";
 
 // ─── Shipping cost (0 = free) ───────────────────────────
@@ -9,11 +9,7 @@ const SHIPPING_COST = 0;
 const OrderSummary = () => {
   const items = useCartStore((state) => state.items);
 
-  // ─── Calculate totals ─────────────────────────────────
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.shoe.price * item.quantity,
-    0,
-  );
+  const subtotal = cartTotal(items);
   const total = subtotal + SHIPPING_COST;
 
   return (

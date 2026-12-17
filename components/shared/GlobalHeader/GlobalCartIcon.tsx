@@ -1,13 +1,13 @@
 "use client";
 
 import { LuShoppingBag } from "react-icons/lu";
-import useCartStore from "@/store/useCartStore";
+import useCartStore, { cartCount } from "@/store/useCartStore";
 import styles from "./GlobalHeader.module.scss";
 
 const GlobalCartIcon = () => {
   const { items, toggleCart } = useCartStore();
 
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  const count = cartCount(items);
 
   return (
     <button

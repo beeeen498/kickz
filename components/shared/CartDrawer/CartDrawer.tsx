@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { FiMinus, FiPlus, FiTrash2 } from "react-icons/fi";
 import { IoMdClose } from "react-icons/io";
 import { useRouter } from "next/navigation";
-import useCartStore from "@/store/useCartStore";
+import useCartStore, { cartTotal } from "@/store/useCartStore";
 import styles from "./CartDrawer.module.scss";
 
 // ─── "Clear Cart", with an "Are you sure?" step ──────
@@ -48,11 +48,7 @@ const CartDrawer = () => {
 
   const router = useRouter();
 
-  // ─── Calculate total price ──────────────────────────
-  const total = items.reduce(
-    (sum, item) => sum + item.shoe.price * item.quantity,
-    0,
-  );
+  const total = cartTotal(items);
 
   // ─── Lock body scroll while drawer is open ──────────
   useEffect(() => {

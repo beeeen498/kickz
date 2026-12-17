@@ -42,7 +42,13 @@ npm run test:e2e:live -- -g "Back leaves" --repeat-each 30  # one test, 30 times
 
 Each live run keeps its results in its own folder, `test-results-live/<date>_<time>/`, so a rerun can't delete the trace of an earlier failure. Open a trace with `npx playwright show-trace <folder>/<test>/trace.zip`.
 
-Unit tests (Vitest) are coming in #19.
+Unit tests use [Vitest](https://vitest.dev) for plain logic, with no browser: the store filters (`lib/storeQuery.ts`), the checkout rules (`lib/checkoutValidation.ts`) and the cart (`store/useCartStore.ts`). Each lives next to its code as `*.test.ts`; Playwright's `e2e/*.spec.ts` are separate.
+
+```bash
+npm test                  # all unit tests, once (under 1 s)
+npx vitest                # watch mode: reruns on every save
+npx vitest run storeQuery # only files whose name matches
+```
 
 ## Scripts
 
@@ -52,6 +58,7 @@ Before a pull request, all of these must pass:
 npm run lint           # ESLint (Next.js rules + TypeScript): 0 errors
 npm run typecheck      # TypeScript, no output files
 npm run format:check   # Prettier: is every file formatted?
+npm test               # Vitest unit tests (see Testing)
 npm run test:e2e       # Playwright (see Testing)
 ```
 
