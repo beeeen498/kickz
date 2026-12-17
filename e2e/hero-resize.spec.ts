@@ -96,3 +96,21 @@ test("hero: the open shoe's title lands in place after a height change mid-scrol
   });
   expect(await titleOffsetFromViewer(page)).toBeCloseTo(50, -1);
 });
+
+// Ben's decision (#41): hero shoes open only above 800 px wide; on phones
+// and small tablets a tap does nothing
+test("hero: on a phone, tapping a hero shoe does nothing (on purpose)", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await waitForHeroReady(page);
+  await page
+    .locator("#hero")
+    .getByRole("img", { name: HERO_SHOES[0].name, exact: true })
+    .click();
+  // the open animation would start at once; give it time to show
+  await page.waitForTimeout(1_500);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("#hero")).toHaveCSS("height", "844px");
+});

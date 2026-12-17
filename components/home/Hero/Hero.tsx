@@ -17,8 +17,6 @@ interface HeroProps {
   isAnimating: RefObject<boolean>;
 }
 
-const isMobile = () => window.innerWidth <= 600;
-
 // ─── Get hero shoes, sorted by display order ─────────
 const heroShoes = shoes
   .filter((s) => s.heroOrder !== undefined)
@@ -44,44 +42,21 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
 
         if (i === index) {
           // active shoe — expand
-          if (isMobile()) {
-            gsap.to(shoe, {
-              height: "100vh",
-              flex: "none",
-              duration: 0.5,
-              ease: "power2.out",
-              onComplete: () => {
-                setTimeout(() => {
-                  document.body.style.overflow = "";
-                }, 100);
-              },
-            });
-          } else {
-            gsap.to(shoe, {
-              width: "100%",
-              duration: 0.5,
-              ease: "power2.out",
-              onComplete: () => {
-                setTimeout(() => {
-                  document.body.style.overflow = "";
-                }, 100);
-              },
-            });
-          }
+          gsap.to(shoe, {
+            width: "100%",
+            duration: 0.5,
+            ease: "power2.out",
+            onComplete: () => {
+              setTimeout(() => {
+                document.body.style.overflow = "";
+              }, 100);
+            },
+          });
           gsap.to(img, { rotation: -30, duration: 0.5, ease: "none" });
           shoe.style.overflow = "visible";
         } else {
           // inactive shoes — collapse
-          if (isMobile()) {
-            gsap.to(shoe, {
-              height: 0,
-              flex: "none",
-              duration: 0.5,
-              ease: "power2.out",
-            });
-          } else {
-            gsap.to(shoe, { width: 0, duration: 0.5, ease: "power2.out" });
-          }
+          gsap.to(shoe, { width: 0, duration: 0.5, ease: "power2.out" });
           shoe.style.overflow = "hidden";
         }
       });
@@ -95,26 +70,14 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
           `.${styles.shoeImage}`,
         );
 
-        if (isMobile()) {
-          gsap.to(shoe, {
-            height: `${100 / heroShoes.length}%`,
-            duration: 0.5,
-            ease: "power2.out",
-            onComplete: () => {
-              shoe.style.height = "";
-              shoe.style.flex = "";
-            },
-          });
-        } else {
-          gsap.to(shoe, {
-            width: `${100 / heroShoes.length}%`,
-            duration: 0.5,
-            ease: "power2.out",
-            onComplete: () => {
-              shoe.style.width = `${100 / heroShoes.length}%`;
-            },
-          });
-        }
+        gsap.to(shoe, {
+          width: `${100 / heroShoes.length}%`,
+          duration: 0.5,
+          ease: "power2.out",
+          onComplete: () => {
+            shoe.style.width = `${100 / heroShoes.length}%`;
+          },
+        });
         gsap.to(img, { rotation: 0, duration: 0.5, ease: "none" });
         shoe.style.overflow = "hidden";
       });
@@ -127,7 +90,8 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
     };
 
     const handleClick = (index: number) => {
-      // disable expand on tablet and smaller
+      // shoes open only above 800 px wide; on phones and small tablets a tap
+      // does nothing, on purpose (Ben, #41), so the code above is desktop only
       if (window.innerWidth <= 800) return;
 
       if (isAnimating.current) return;
@@ -181,8 +145,6 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
           if (img) gsap.killTweensOf(img);
 
           shoe.style.width = `${100 / heroShoes.length}%`;
-          shoe.style.height = "";
-          shoe.style.flex = "";
           shoe.style.overflow = "hidden";
           if (img) {
             gsap.set(img, { rotation: 0, y: 0 });
