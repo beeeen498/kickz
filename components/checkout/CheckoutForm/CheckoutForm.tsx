@@ -1,194 +1,297 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
+import { FaCcAmex, FaCcMastercard, FaCcVisa } from "react-icons/fa";
 import useCartStore from "@/store/useCartStore";
 import useToastStore from "@/store/useToastStore";
+import {
+  CARD_BRAND_NAMES,
+  cardBrand,
+  firstErrorField,
+  formatCardNumber,
+  formatCvv,
+  formatExpiry,
+  validateCheckout,
+  type CardBrand,
+  type CheckoutField,
+  type CheckoutFields,
+} from "@/lib/checkoutValidation";
 import styles from "./CheckoutForm.module.scss";
+
+// a function per brand (not a component picked while drawing, which React's
+// rules forbid)
+const BRAND_ICONS: Record<
+  CardBrand,
+  (props: SVGProps<SVGSVGElement>) => ReactNode
+> = {
+  visa: (props) => <FaCcVisa {...props} />,
+  mastercard: (props) => <FaCcMastercard {...props} />,
+  amex: (props) => <FaCcAmex {...props} />,
+};
+
+const PAYMENT_METHODS = [
+  { id: "card", label: "Card" },
+  { id: "paypal", label: "PayPal" },
+  { id: "gpay", label: "Google Pay" },
+  { id: "applepay", label: "Apple Pay" },
+] as const;
+type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+const EMPTY: CheckoutFields = {
+  name: "",
+  email: "",
+  address: "",
+  city: "",
+  zip: "",
+  country: "",
+  number: "",
+  expiry: "",
+  cvv: "",
+};
+
+// card fields are formatted while typing (#7)
+const FORMATTERS: Partial<Record<CheckoutField, (value: string) => string>> = {
+  number: formatCardNumber,
+  expiry: formatExpiry,
+  cvv: formatCvv,
+};
+
+interface FieldProps {
+  name: CheckoutField;
+  label: string;
+  value: string;
+  error?: string;
+  hint?: string;
+  full?: boolean;
+  type?: string;
+  autoComplete: string;
+  inputMode?: "numeric" | "email";
+  placeholder?: string;
+  onChange: (name: CheckoutField, value: string) => void;
+  children?: ReactNode; // shown inside the input, on the right (brand icon)
+}
+
+/** A labelled input with its hint and error message. */
+const Field = ({
+  name,
+  label,
+  value,
+  error,
+  hint,
+  full,
+  type = "text",
+  autoComplete,
+  inputMode,
+  placeholder,
+  onChange,
+  children,
+}: FieldProps) => {
+  const id = `checkout-${name}`;
+  const describedBy =
+    [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") ||
+    undefined;
+
+  return (
+    <div className={full ? styles.fieldFull : styles.field}>
+      <label htmlFor={id} className={styles.label}>
+        {label}
+      </label>
+      <div className={styles.inputWrapper}>
+        <input
+          id={id}
+          name={name}
+          type={type}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(name, e.target.value)}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={`${styles.input} ${error ? styles.inputError : ""}`}
+        />
+        {children}
+      </div>
+      {hint && (
+        <p id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
 
 const CheckoutForm = () => {
   const router = useRouter();
   const clearCart = useCartStore((state) => state.clearCart);
   const showToast = useToastStore((state) => state.showToast);
 
-  // ─── Shipping fields ──────────────────────────────────
-  const [shipping, setShipping] = useState({
-    name: "",
-    email: "",
-    address: "",
-    city: "",
-    zip: "",
-    country: "",
-  });
-
-  // ─── Payment method ───────────────────────────────────
-  const [paymentMethod, setPaymentMethod] = useState("card");
-
-  // ─── Card fields (mocked) ─────────────────────────────
-  const [card, setCard] = useState({
-    number: "",
-    expiry: "",
-    cvv: "",
-  });
-
-  // ─── Check if shipping is filled ──────────────────────
-  const shippingComplete = Object.values(shipping).every(
-    (val) => val.trim() !== "",
+  const [fields, setFields] = useState<CheckoutFields>(EMPTY);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    PAYMENT_METHODS[0],
   );
+  // errors show after the first "Place Order", then update while typing
+  const [submitted, setSubmitted] = useState(false);
 
-  // ─── Handle shipping input changes ────────────────────
-  const handleShippingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setShipping({ ...shipping, [e.target.name]: e.target.value });
+  const payWithCard = paymentMethod.id === "card";
+  const errors = submitted ? validateCheckout(fields, payWithCard) : {};
+
+  const handleChange = (name: CheckoutField, value: string) => {
+    const format = FORMATTERS[name];
+    setFields((prev) => ({ ...prev, [name]: format ? format(value) : value }));
   };
 
-  // ─── Handle card input changes ────────────────────────
-  const handleCardChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCard({ ...card, [e.target.name]: e.target.value });
-  };
-
-  // ─── Place order — clear cart, redirect, toast ────────
-  const handlePlaceOrder = () => {
+  // ─── Place order — check, then clear cart, redirect, toast ─
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitted(true);
+    const first = firstErrorField(validateCheckout(fields, payWithCard));
+    if (first) {
+      // the cursor goes to the first mistake (inputs are named after fields)
+      const input = e.currentTarget.elements.namedItem(first);
+      if (input instanceof HTMLInputElement) input.focus();
+      return;
+    }
     clearCart();
     showToast("Order placed!");
     router.push("/");
   };
 
+  const fieldProps = (name: CheckoutField) => ({
+    name,
+    value: fields[name],
+    error: errors[name],
+    onChange: handleChange,
+  });
+
+  const brand = cardBrand(fields.number);
+
   return (
-    <div className={styles.form}>
+    // noValidate: the form shows its own messages, not the browser's
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
       {/* ─── Shipping section ──────────────────────────── */}
       <section className={styles.section}>
         <h2 className={styles.heading}>Shipping Information</h2>
 
         <div className={styles.fields}>
-          <input
-            type="text"
-            name="name"
-            placeholder="Full Name"
-            value={shipping.name}
-            onChange={handleShippingChange}
-            className={styles.input}
+          <Field
+            {...fieldProps("name")}
+            label="Full name"
+            autoComplete="name"
           />
-          <input
+          <Field
+            {...fieldProps("email")}
+            label="Email"
             type="email"
-            name="email"
-            placeholder="Email"
-            value={shipping.email}
-            onChange={handleShippingChange}
-            className={styles.input}
+            inputMode="email"
+            autoComplete="email"
           />
-          <input
-            type="text"
-            name="address"
-            placeholder="Address"
-            value={shipping.address}
-            onChange={handleShippingChange}
-            className={styles.inputFull}
+          <Field
+            {...fieldProps("address")}
+            label="Address"
+            autoComplete="street-address"
+            full
           />
-          <input
-            type="text"
-            name="city"
-            placeholder="City"
-            value={shipping.city}
-            onChange={handleShippingChange}
-            className={styles.input}
+          <Field
+            {...fieldProps("city")}
+            label="City"
+            autoComplete="address-level2"
           />
-          <input
-            type="text"
-            name="zip"
-            placeholder="ZIP Code"
-            value={shipping.zip}
-            onChange={handleShippingChange}
-            className={styles.input}
+          <Field
+            {...fieldProps("zip")}
+            label="ZIP code"
+            autoComplete="postal-code"
           />
-          <input
-            type="text"
-            name="country"
-            placeholder="Country"
-            value={shipping.country}
-            onChange={handleShippingChange}
-            className={styles.inputFull}
+          <Field
+            {...fieldProps("country")}
+            label="Country"
+            autoComplete="country-name"
+            full
           />
         </div>
       </section>
 
-      {/* ─── Payment section (only shows after shipping) ── */}
-      {shippingComplete && (
-        <section className={styles.section}>
-          <h2 className={styles.heading}>Payment</h2>
+      {/* ─── Payment section ───────────────────────────── */}
+      <section className={styles.section}>
+        <h2 className={styles.heading}>Payment</h2>
 
-          {/* ─── Payment method tabs ───────────────────── */}
-          <div className={styles.methods}>
-            {["card", "paypal", "gpay", "applepay"].map((method) => (
-              <button
-                key={method}
-                className={`${styles.methodBtn} ${
-                  paymentMethod === method ? styles.methodActive : ""
-                }`}
-                onClick={() => setPaymentMethod(method)}
-              >
-                {method === "card" && "Card"}
-                {method === "paypal" && "PayPal"}
-                {method === "gpay" && "Google Pay"}
-                {method === "applepay" && "Apple Pay"}
-              </button>
-            ))}
+        {/* ─── Payment method tabs ───────────────────── */}
+        <div className={styles.methods}>
+          {PAYMENT_METHODS.map((method) => (
+            <button
+              key={method.id}
+              type="button"
+              aria-pressed={paymentMethod.id === method.id}
+              className={`${styles.methodBtn} ${
+                paymentMethod.id === method.id ? styles.methodActive : ""
+              }`}
+              onClick={() => setPaymentMethod(method)}
+            >
+              {method.label}
+            </button>
+          ))}
+        </div>
+
+        {/* ─── Card fields (only for card method) ────── */}
+        {payWithCard && (
+          <div className={styles.fields}>
+            <Field
+              {...fieldProps("number")}
+              label="Card number"
+              inputMode="numeric"
+              autoComplete="cc-number"
+              placeholder="1234 5678 9012 3456"
+              hint="Demo: any card number works"
+              full
+            >
+              {brand &&
+                BRAND_ICONS[brand]({
+                  role: "img",
+                  "aria-label": CARD_BRAND_NAMES[brand],
+                  className: styles.brandIcon,
+                })}
+            </Field>
+            <Field
+              {...fieldProps("expiry")}
+              label="Expiry (MM / YY)"
+              inputMode="numeric"
+              autoComplete="cc-exp"
+              placeholder="MM / YY"
+            />
+            <Field
+              {...fieldProps("cvv")}
+              label="CVV"
+              inputMode="numeric"
+              autoComplete="cc-csc"
+              placeholder="123"
+            />
           </div>
+        )}
 
-          {/* ─── Card fields (only for card method) ────── */}
-          {paymentMethod === "card" && (
-            <div className={styles.fields}>
-              <input
-                type="text"
-                name="number"
-                placeholder="Card Number"
-                value={card.number}
-                onChange={handleCardChange}
-                className={styles.inputFull}
-              />
-              <input
-                type="text"
-                name="expiry"
-                placeholder="MM / YY"
-                value={card.expiry}
-                onChange={handleCardChange}
-                className={styles.input}
-              />
-              <input
-                type="text"
-                name="cvv"
-                placeholder="CVV"
-                value={card.cvv}
-                onChange={handleCardChange}
-                className={styles.input}
-              />
-            </div>
-          )}
-
-          {/* ─── Mock message for other methods ─────────── */}
-          {paymentMethod !== "card" && (
-            <p className={styles.mockMsg}>
-              You will be redirected to{" "}
-              {paymentMethod === "paypal"
-                ? "PayPal"
-                : paymentMethod === "gpay"
-                  ? "Google Pay"
-                  : "Apple Pay"}{" "}
-              to complete payment.
-            </p>
-          )}
-
-          {/* ─── Place order button ────────────────────── */}
-          <button className={styles.placeOrderBtn} onClick={handlePlaceOrder}>
-            Place Order
-          </button>
-
-          {/* ─── Demo notice ───────────────────────────── */}
-          <p className={styles.demoNotice}>
-            This is a demo — no real payments are processed.
+        {/* ─── Mock message for other methods ─────────── */}
+        {!payWithCard && (
+          <p className={styles.mockMsg}>
+            You will be redirected to {paymentMethod.label} to complete payment.
           </p>
-        </section>
-      )}
-    </div>
+        )}
+
+        {/* ─── Place order button ────────────────────── */}
+        <button type="submit" className={styles.placeOrderBtn}>
+          Place Order
+        </button>
+
+        {/* ─── Demo notice ───────────────────────────── */}
+        <p className={styles.demoNotice}>
+          This is a demo — no real payments are processed.
+        </p>
+      </section>
+    </form>
   );
 };
 
