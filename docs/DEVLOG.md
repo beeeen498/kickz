@@ -2,6 +2,19 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-17 — Hero shoe stays open on height-only resizes (#37)
+
+- Built:
+  - `components/home/Hero/Hero.tsx`: the hero resets an open shoe only when the window width changes; the reset stops an open animation still running (it overwrote the reset) and unlocks scrolling
+  - `app/page.tsx`: the open shoe's title animation is rebuilt when the window size changes, measured in page coordinates, so the title still lands 50 px below the 3D viewer
+  - e2e (`e2e/hero-resize.spec.ts`, tablet sideways 1024x768): height-only resize keeps the shoe open (failed before), width change still closes it with all panels back to equal widths and scrolling unlocked (failed before: a running open animation overwrote the reset), the title lands in place with no height change, after one and mid-scroll (the last two fail without the title fix); 41 + 5 new = 46 tests
+  - PR #40 (#39) merged before this; all 41 tests passed on the live site
+- Learned:
+  - A `resize` event can be a height-only change (a browser panel, a tablet toolbar hiding): react to the width only when the layout depends on it, and anything measured from the height must be measured again
+  - Fixing one thing can expose another: the shoe staying open meant the title animation's end point, measured once, could now go stale (found in review, confirmed by a test)
+- Problems: [Hero shoe closed on height changes](DEBUG.md#2026-12-17--an-open-hero-shoe-closed-when-only-the-window-height-changed-37)
+- Next: Ben's preview test, merge; #41 (hero shoes on phones: open them, or remove the dead phone code)
+
 ## 2026-12-17 — Back to the store keeps the scroll position (#39)
 
 - Built:

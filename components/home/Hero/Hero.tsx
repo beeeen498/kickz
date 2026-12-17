@@ -152,13 +152,21 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
       }
     };
 
-    // reset hero when window shrinks while a shoe is open
+    // reset hero when the window width changes while a shoe is open. Height
+    // only changes (a tablet toolbar hiding while scrolling, a browser panel
+    // at the bottom) leave it open: the layout depends on the width (#37)
     useEffect(() => {
+      let lastWidth = window.innerWidth;
       const handleResize = () => {
-        if (activeIndex === null) return;
+        const widthChanged = window.innerWidth !== lastWidth;
+        lastWidth = window.innerWidth;
+        if (activeIndex === null || !widthChanged) return;
 
         setActiveIndex(null);
         setSelectedSizes([]);
+        // the open animation unlocks scrolling when it ends; it is stopped
+        // below, so unlock here
+        document.body.style.overflow = "";
 
         heroShoes.forEach((_, i) => {
           const shoe = shoeRefs.current[i];
@@ -166,6 +174,11 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
           const img = shoe.querySelector<HTMLImageElement>(
             `.${styles.shoeImage}`,
           );
+
+          // stop an open animation still running, or it would overwrite the
+          // reset below (#37)
+          gsap.killTweensOf(shoe);
+          if (img) gsap.killTweensOf(img);
 
           shoe.style.width = `${100 / heroShoes.length}%`;
           shoe.style.height = "";

@@ -38,23 +38,27 @@ const Page = () => {
     );
     if (!title) return;
 
-    // wait for the expand animation to finish
-    const timeout = setTimeout(() => {
+    // measure from the current window and build the animation; rebuilt when
+    // the window height changes, which no longer closes the shoe (#37)
+    const build = () => {
+      ctxRef.current?.revert(); // title back to its start, so it measures right
       const rect = title.getBoundingClientRect();
 
-      // where we want the title to end up (top-left of shoe viewer)
+      // where we want the title to end up (top-left of shoe viewer), in page
+      // coordinates: the visitor may have scrolled before a rebuild
       const targetTop = window.innerHeight * 1 + 50;
       const targetCenterX = window.innerWidth / 2;
       const targetCenterY = targetTop;
 
-      // title's current center point
+      // title's current center point, in page coordinates
       const titleCenterX = rect.left + rect.width / 2;
-      const titleCenterY = rect.top + rect.height / 2;
+      const titleCenterY = rect.top + window.scrollY + rect.height / 2;
 
       const xDistance = targetCenterX - titleCenterX;
       const yDistance = targetCenterY - titleCenterY;
 
-      const ctx = gsap.context(() => {
+      // store ctx so we can revert on cleanup
+      ctxRef.current = gsap.context(() => {
         gsap.to(title, {
           x: xDistance,
           y: yDistance,
@@ -67,13 +71,17 @@ const Page = () => {
           },
         });
       });
+    };
 
-      // store ctx so we can revert on cleanup
-      ctxRef.current = ctx;
+    // wait for the expand animation to finish
+    const timeout = setTimeout(() => {
+      build();
+      window.addEventListener("resize", build);
     }, 600); // wait for shoe expand animation
 
     return () => {
       clearTimeout(timeout);
+      window.removeEventListener("resize", build);
       ctxRef.current?.revert();
     };
   }, [activeIndex, selectedShoe]);
