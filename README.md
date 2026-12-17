@@ -31,7 +31,16 @@ npx playwright test -g Jordan     # only tests whose name matches
 ```
 
 - 3D tests render with software WebGL (no GPU needed): 10 s to 2 min each, 2 at a time (more overloads the CPU); the whole suite takes ~6 min
-- On failure, screenshots and a trace are saved in `test-results/`
+- On failure, screenshots and a trace are saved in `test-results/` (the next run clears it)
+
+After a merge, run the same tests against the live site (no local build):
+
+```bash
+npm run test:e2e:live                                     # all tests, live
+npm run test:e2e:live -- -g "Back leaves" --repeat-each 30  # one test, 30 times
+```
+
+Each live run keeps its results in its own folder, `test-results-live/<date>_<time>/`, so a rerun can't delete the trace of an earlier failure. Open a trace with `npx playwright show-trace <folder>/<test>/trace.zip`.
 
 Unit tests (Vitest) are coming in #19.
 
