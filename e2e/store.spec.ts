@@ -132,3 +132,31 @@ test("store: the first HTML already shows the store, before JavaScript runs", as
   const html = await (await request.get("/store")).text();
   expect(html).toContain("All Shoes");
 });
+
+test("store: 'Clear filters' removes every filter", async ({ page }) => {
+  await page.goto("/store?brand=Nike&brand=Puma&max=150&page=1");
+  // filters are active, so the panel is open and the button is shown
+  const clear = page.getByRole("button", { name: "Clear filters" });
+  const historyBefore = await page.evaluate(() => history.length);
+  await clear.click();
+
+  await expect(page).toHaveURL(/\/store$/);
+  await expect(page.getByRole("checkbox", { name: "Nike" })).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Puma" })).not.toBeChecked();
+  await expect(page.locator('input[type="range"]')).toHaveValue(
+    String(maxPrice),
+  );
+  await expect(clear).toHaveCount(0); // nothing left to clear
+  expect(await page.evaluate(() => history.length), "no Back step").toBe(
+    historyBefore,
+  );
+});
+
+test("store: no 'Clear filters' button without filters", async ({ page }) => {
+  await page.goto("/store");
+  await page.getByRole("button", { name: "Filters" }).click();
+  await expect(page.getByRole("checkbox", { name: "Nike" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Clear filters" })).toHaveCount(
+    0,
+  );
+});

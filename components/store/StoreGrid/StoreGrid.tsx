@@ -113,6 +113,10 @@ const StoreGrid = () => {
     update({ brands, page: 1 }, "replace");
   };
 
+  // ─── Clear every filter (back to page 1, no Back step) ──
+  const clearFilters = () =>
+    update({ brands: [], maxPrice: LIMITS.maxPrice, page: 1 }, "replace");
+
   // ─── Price filter (back to page 1) ─────────────────
   const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     update({ maxPrice: Number(e.target.value), page: 1 }, "replace");
@@ -139,7 +143,19 @@ const StoreGrid = () => {
           <aside className={styles.filters}>
             {/* ─── Brand filter ──────────────────────── */}
             <div className={styles.filterGroup}>
-              <h3 className={styles.filterTitle}>Brand</h3>
+              {/* heading and "Clear filters" share a line, so showing or
+                  hiding the button doesn't move the list below */}
+              <div className={styles.filterHeading}>
+                <h3 className={styles.filterTitle}>Brand</h3>
+                {hasActiveFilters(query, LIMITS) && (
+                  <button
+                    className={styles.clearFilters}
+                    onClick={clearFilters}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
               <div className={styles.brandList}>
                 {brands.map((brand) => (
                   <label key={brand} className={styles.brandItem}>
