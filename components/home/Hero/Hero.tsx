@@ -164,6 +164,9 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
 
         setActiveIndex(null);
         setSelectedSizes([]);
+        // the open animation unlocks scrolling when it ends; it is stopped
+        // below, so unlock here
+        document.body.style.overflow = "";
 
         heroShoes.forEach((_, i) => {
           const shoe = shoeRefs.current[i];
@@ -171,6 +174,11 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
           const img = shoe.querySelector<HTMLImageElement>(
             `.${styles.shoeImage}`,
           );
+
+          // stop an open animation still running, or it would overwrite the
+          // reset below (#37)
+          gsap.killTweensOf(shoe);
+          if (img) gsap.killTweensOf(img);
 
           shoe.style.width = `${100 / heroShoes.length}%`;
           shoe.style.height = "";

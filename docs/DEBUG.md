@@ -7,7 +7,7 @@ Solved bugs and what they taught me. Newest at the top.
 - Symptom: on a wide screen (desktop, tablet sideways), an open hero shoe snapped shut when the window got taller or shorter, e.g. a browser panel opening at the bottom or a tablet toolbar hiding while scrolling
 - Error: no error; the e2e test at 1024x768 found no 3D viewer after a height-only resize
 - Cause: `components/home/Hero/Hero.tsx` reset the hero on every `resize` event, but the layout only depends on the width
-- Fix: remember the width and reset only when it changes
+- Fix: remember the width and reset only when it changes. Review found a side effect: the shoe's title animation measured its end point once, so with the shoe now staying open, a height change made the title land 50 px off; it is now rebuilt on resize, measured in page coordinates (a test failed before). A new "clean reset" check also proved an older issue: a width change during the 0.5 s open animation let the still-running animation overwrite the reset (a panel stayed full width); the reset now stops running animations first and unlocks scrolling, which the stopped animation would have done
 - Also found: the issue suspected phones (address bar), but hero shoes can't be opened at 800 px wide or less at all, and the phone-only expand code never runs → #41
 - Lesson: check a suspected bug in the real flow before fixing it: the first test (phone size) failed in its setup, because on phones the shoe never opens
 
