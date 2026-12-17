@@ -2,6 +2,21 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-11 — Store page and filters in the URL (#27)
+
+- Built:
+  - `lib/storeQuery.ts`: plain functions `parseStoreQuery` (URL → checked values), `storeQueryString` (values → URL, defaults left out, brands sorted), `storeLimits` and `storePage` (filtering and paging), ready for Vitest (#19); decision in `docs/decisions/0002-store-state-in-the-url.md`
+  - `components/store/StoreGrid/StoreGrid.tsx` reads its state from `useSearchParams`; `app/store/page.tsx` wraps it in `<Suspense>` (Next requires it on a static page) with a skeleton fallback, so the first HTML isn't empty
+  - e2e (`e2e/store.spec.ts`): Back from a product, reload keeps page and filters (panel opens by itself), filters add no Back steps, page numbers are Back steps, panel closed without filters, Clear filters, invalid URL values, the first HTML shows the store (36 tests)
+  - After Ben's preview test: filters no longer add Back steps (one Back leaves the store), and the filter panel opens when a filter is active; ADR 0002 updated
+  - "Clear filters" (Ben's request): top-right on the "Brand" heading line, only while a filter is active, so showing it doesn't move the list; no Back step
+- Learned:
+  - `router.push` adds a Back step, `router.replace` doesn't. "Back undoes a filter" sounded right in the issue, but in use it meant one Back press per filter change: test the feel, not only the spec
+  - Updating the URL is an async navigation: a controlled input reading the URL flickers back until it finishes; React 19 `useOptimistic` shows the new value meanwhile
+  - `useSearchParams` on a static page needs a `<Suspense>` boundary, or the production build fails (dev hides it)
+- Problems: [Back returned to page 1](DEBUG.md#2026-12-11--back-from-a-product-always-returned-to-store-page-1-27-pr-38)
+- Next: Ben's preview test, merge; the price slider has no accessible name (#9/#10); Back loses the list's scroll position (#39)
+
 ## 2026-12-11 — ESLint and Prettier, lint errors to 0 (#18)
 
 - Built:
