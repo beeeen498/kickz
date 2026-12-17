@@ -5,9 +5,10 @@ What was done, session by session. Newest at the top.
 ## 2026-12-17 — Remove the hero's unused phone code (#41)
 
 - Built:
-  - `components/home/Hero/Hero.tsx`: removed `isMobile` and its phone-only branches (expand to full height, collapse, reset) and 2 reset lines for styles only they set: about 40 lines that could never run, because a tap does nothing at 800 px or less (Ben's decision, commit 4da5c154). The phone CSS that stacks the panels stays: it's how the hero looks on phones
-  - e2e (`e2e/hero-resize.spec.ts`): on a phone, tapping a hero shoe does nothing (fails if the 800 px rule is removed); 55 e2e tests
-  - PR #47 (#19) merged before this; 82 unit and 54 e2e tests passed, e2e on the live site
+  - `components/home/Hero/Hero.tsx`: removed `isMobile` and its phone-only branches (expand to full height, collapse, reset) and 2 reset lines for styles only they set (~40 lines), because a tap does nothing at 800 px or less (Ben's decision, commit 4da5c154). The rule is now checked again right before a shoe opens: before, a window shrunk to phone width while the page scrolled up still opened it
+  - Removed the styles for an open shoe at 800 px or less (`Hero.module.scss`, `Shoe.module.scss`); the phone CSS that stacks the panels stays: it's how the hero looks on phones
+  - ADR 0004: hero shoes open only on wide screens
+  - e2e (`e2e/hero-resize.spec.ts`): on a phone, tapping a hero shoe does nothing (fails if the 800 px rule is removed); a shoe clicked on a wide window doesn't open after the window shrinks to phone size on the way up (fails without the re-check); 56 e2e tests
 - Learned:
   - Check the history before calling something a bug: `git log -S "<code>"` found the commit and date that switched phones off on purpose
 - Next: #21 (CI: lint, typecheck, unit and e2e tests on every PR)
@@ -25,7 +26,8 @@ What was done, session by session. Newest at the top.
   - Fix ERESOLVE at the cause (here an outdated `@types/node`), never with `--force`
   - A `.ts` config with `import` is read as CommonJS in this project; `.mts` makes it an ES module (Vite warned)
   - zustand's `persist` reads `window.localStorage` and switches itself off without it: in Node, a test of what's saved needs a stand-in `window`
-- Next: review, merge; #41 (remove the unused phone code in the hero); #21 (CI: lint, typecheck, unit and e2e tests on every PR)
+- Merged (PR #47); after the merge: 82 unit tests on main, 54/54 e2e on the live site
+- Next: #41 (remove the unused phone code in the hero); #21 (CI: lint, typecheck, unit and e2e tests on every PR)
 
 ## 2026-12-17 — Live test runs keep their results; flaky store test (#44)
 

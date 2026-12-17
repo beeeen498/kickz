@@ -2,6 +2,14 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-17 — A hero shoe could open at phone size after the window shrank (#41)
+
+- Symptom: none seen by visitors; found in code review. Click a hero shoe on a wide window while scrolled down, shrink the window to phone width before the page is back at the top, then scroll up: the shoe opened at phone size, half laid out (the other panels didn't fold away)
+- Error: none; the e2e check found the 3D viewer (`canvas`) where there should be none
+- Cause: the 800 px rule was only checked on the click. Opening waits until the page is back at the top, and a resize can stop that scroll on its way, so the wait can end much later, at any width
+- Fix: check the rule again right before the shoe opens (`Hero.tsx`); e2e test that fails without it
+- Lesson: a rule checked before a wait must be checked again after it; "this code never runs" needs proof for every path in, including the delayed ones
+
 ## 2026-12-17 — Store test "Back leaves the store" failed once on the live site (#44)
 
 - Symptom: after merging PR #43, 1 of 54 tests failed against the live site; 3 reruns passed, and Ben couldn't make it happen by hand (3 fast Back presses after the slider, always back on the home page)

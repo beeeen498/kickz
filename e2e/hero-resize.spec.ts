@@ -7,6 +7,7 @@ import { HERO_SHOES, waitForHeroReady, waitForModel } from "./helpers/model3d";
 // Tablet held sideways: hero shoes open only above 800 px wide (#41).
 
 const TABLET = { width: 1024, height: 768 };
+const PHONE = { width: 390, height: 844 };
 // how much taller the window gets when a tablet browser's toolbar hides
 const TOOLBAR_PX = 100;
 
@@ -97,12 +98,11 @@ test("hero: the open shoe's title lands in place after a height change mid-scrol
   expect(await titleOffsetFromViewer(page)).toBeCloseTo(50, -1);
 });
 
-// Ben's decision (#41): hero shoes open only above 800 px wide; on phones
-// and small tablets a tap does nothing
+// ADR 0004: on phones a tap on a hero shoe does nothing
 test("hero: on a phone, tapping a hero shoe does nothing (on purpose)", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(PHONE);
   await page.goto("/");
   await waitForHeroReady(page);
   await page
@@ -112,5 +112,29 @@ test("hero: on a phone, tapping a hero shoe does nothing (on purpose)", async ({
   // the open animation would start at once; give it time to show
   await page.waitForTimeout(1_500);
   await expect(page.locator("canvas")).toHaveCount(0);
-  await expect(page.locator("#hero")).toHaveCSS("height", "844px");
+  await expect(page.locator("#hero")).toHaveCSS("height", `${PHONE.height}px`);
+});
+
+test("hero: a shoe clicked on a wide window doesn't open if it shrinks to phone size while scrolling up", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await waitForHeroReady(page);
+  // scrolled down a little, so the click first scrolls the page to the top
+  await page.mouse.wheel(0, 300);
+  await expect
+    .poll(() => page.evaluate(() => window.scrollY))
+    .toBeGreaterThan(0);
+  await page
+    .locator("#hero")
+    .getByRole("img", { name: HERO_SHOES[0].name, exact: true })
+    .click();
+  await page.setViewportSize(PHONE);
+  // the resize can stop the scroll on its way up; the shoe then waits and
+  // would open the moment the visitor reaches the top, now at phone size
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(1_500);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("#hero")).toHaveCSS("height", `${PHONE.height}px`);
 });

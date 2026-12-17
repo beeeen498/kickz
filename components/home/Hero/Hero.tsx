@@ -90,8 +90,8 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
     };
 
     const handleClick = (index: number) => {
-      // shoes open only above 800 px wide; on phones and small tablets a tap
-      // does nothing, on purpose (Ben, #41), so the code above is desktop only
+      // shoes open only above 800 px wide (ADR 0004), so the code above is
+      // desktop only
       if (window.innerWidth <= 800) return;
 
       if (isAnimating.current) return;
@@ -108,6 +108,8 @@ const Hero = forwardRef<HTMLDivElement, HeroProps>(
         const checkScroll = setInterval(() => {
           if (window.scrollY === 0) {
             clearInterval(checkScroll);
+            // the window may have shrunk while scrolling up: same rule
+            if (window.innerWidth <= 800) return;
             setActiveIndex(index);
             expandShoe(index);
             onShoeSelect(heroShoes[index]);

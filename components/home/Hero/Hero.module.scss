@@ -131,32 +131,6 @@
   }
 }
 
-// tablet — shoe viewer stacks vertically
-@media screen and (max-width: 800px) {
-  .heroContainer {
-    .shoeViewer {
-      flex-direction: column;
-      height: auto;
-      min-height: 100vh;
-      text-align: center;
-
-      .productInfo {
-        padding: 20px;
-
-        .productDescription {
-          font-size: 14px;
-        }
-
-        .sizeSection {
-          .sizeGrid {
-            max-width: 100%;
-          }
-        }
-      }
-    }
-  }
-}
-
 // mobile — hero panels stack vertically
 @media screen and (max-width: 600px) {
   .heroContainer {
