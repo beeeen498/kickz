@@ -22,9 +22,34 @@
     gap: 12px;
   }
 
-  // ─── Shared input styles ────────────────────────────
-  .input,
-  .inputFull {
+  // ─── Field: label, input, hint, error ───────────────
+  .field,
+  .fieldFull {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  // ─── Full-width field (spans both columns) ──────────
+  .fieldFull {
+    grid-column: 1 / -1;
+  }
+
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  // the brand icon sits inside the input, on the right
+  .inputWrapper {
+    position: relative;
+    display: flex;
+  }
+
+  .input {
+    flex: 1;
+    min-width: 0;
     padding: 14px 16px;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -42,9 +67,35 @@
     }
   }
 
-  // ─── Full-width input (spans both columns) ──────────
-  .inputFull {
-    grid-column: 1 / -1;
+  .inputError {
+    border-color: #c62828;
+
+    &:focus {
+      border-color: #c62828;
+    }
+  }
+
+  .brandIcon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 28px;
+    color: #333;
+    pointer-events: none;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 12px;
+    color: #666;
+  }
+
+  .error {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #c62828;
   }
 
   // ─── Payment method tabs ────────────────────────────
@@ -127,7 +178,7 @@
       grid-template-columns: 1fr;
     }
 
-    .inputFull {
+    .fieldFull {
       grid-column: 1;
     }
   }

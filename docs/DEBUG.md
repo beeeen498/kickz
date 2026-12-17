@@ -2,6 +2,14 @@
 
 Solved bugs and what they taught me. Newest at the top.
 
+## 2026-12-17 — Checkout placed an order with empty or nonsense details (#7)
+
+- Symptom: "Place Order" worked with empty card fields, a wrong email, any card number, month 13 or a past date; Enter did nothing; fields had only placeholders (no labels), so screen readers couldn't name them
+- Error: no error; the new e2e tests couldn't even find the fields by label
+- Cause: the checkout was a `<div>` with inputs and a click handler that placed the order without checking anything
+- Fix: a real `<form>` (Enter submits) with labelled fields, autofill and number keypads; rules in `lib/checkoutValidation.ts`; errors under each field after the first "Place Order", the cursor on the first mistake; card number and expiry formatted while typing, brand icon. Friendly for a demo (Ben's call): any 13–19 digit card number works, a hint says so
+- Lesson: React's lint rules caught two real problems on the first try (reading a ref while drawing, choosing a component while drawing); the simpler code without them was also shorter
+
 ## 2026-12-17 — An open hero shoe closed when only the window height changed (#37)
 
 - Symptom: on a wide screen (desktop, tablet sideways), an open hero shoe snapped shut when the window got taller or shorter, e.g. a browser panel opening at the bottom or a tablet toolbar hiding while scrolling

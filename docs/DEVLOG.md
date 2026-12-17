@@ -2,6 +2,19 @@
 
 What was done, session by session. Newest at the top.
 
+## 2026-12-17 — Checkout form: checks, labels, card formatting (#7)
+
+- Built:
+  - `lib/checkoutValidation.ts`: plain rules and formatting (required fields, email shape, 13–19 digit card number, `MM / YY` not in the past, 3–4 digit CVV, card brand from the first digits), ready for Vitest (#19)
+  - `components/checkout/CheckoutForm/CheckoutForm.tsx`: a real `<form>` with visible labels, `autocomplete`, number keypads, errors under each field, focus on the first mistake, auto-spaced card number and expiry, Visa / Mastercard / Amex icon (react-icons, already installed), hint "Demo: any card number works"
+  - e2e (`e2e/checkout.spec.ts`): empty and wrong details place no order, a filled form places it with Enter, formatting and brand icon (50 tests)
+  - PR #42 (#37) merged before this; all 46 tests passed on the live site
+- Learned:
+  - For a demo, strict rules hurt: no card-number checksum, so a visitor's made-up number works
+  - `form.elements.namedItem(name)` finds a field by its name, no refs needed
+- Problems: [Checkout placed any order](DEBUG.md#2026-12-17--checkout-placed-an-order-with-empty-or-nonsense-details-7)
+- Next: Ben's preview test, merge; #41 (hero shoes on phones)
+
 ## 2026-12-17 — Hero shoe stays open on height-only resizes (#37)
 
 - Built:
